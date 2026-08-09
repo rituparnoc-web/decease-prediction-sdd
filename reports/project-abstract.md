@@ -52,7 +52,7 @@ This project will use only publicly available, anonymised datasets. The resultin
 
 [1] World Health Organization, "Mortality and Global Health Estimates: Leading Causes of Death and Disability," Global Health Observatory, 2021 estimates. Available: https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates.
 
-[2] National Institute of Diabetes and Digestive and Kidney Diseases, "Pima Indians Diabetes Database," UCI Machine Learning Repository, 1990. Available: https://archive.ics.uci.edu/dataset/34/diabetes. Also available: https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database.
+[2] J. W. Smith, J. E. Everhart, W. C. Dickson, W. C. Knowler, and R. S. Johannes, "Using the ADAP Learning Algorithm to Forecast the Onset of Diabetes Mellitus," *Proceedings of the Annual Symposium on Computer Application in Medical Care*, pp. 261--265, 1988. Dataset available at: https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database.
 
 [3] L. J. Rubini, P. Soundarapandian, and P. Eswaran, "Chronic Kidney Disease Data Set," UCI Machine Learning Repository, 2015. Available: https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease. Also available: https://www.kaggle.com/datasets/mansoordaku/ckdisease.
 
