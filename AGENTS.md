@@ -32,6 +32,9 @@ Primary preprocessing notebook:
 4. Keep changes reproducible and deterministic.
 5. Keep all text and code in ASCII unless the file already requires Unicode.
 
+## Commit Policy
+- Do not mention Copilot or include Copilot attribution or co-author trailers in commit messages or commit metadata.
+
 ## Notebook Workflow Expectations
 When modifying preprocessing logic, keep this execution order aligned with SPEC.md:
 1. Token standardization
