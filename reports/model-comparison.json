@@ -1,0 +1,4274 @@
+{
+  "generated_at": "2026-10-21T07:43:01.595421+00:00",
+  "schema_version": 1,
+  "software_versions": {
+    "scikit_learn": "1.9.0",
+    "xgboost": "3.2.0"
+  },
+  "selection_protocol": {
+    "binary": "validation PR-AUC",
+    "multiclass": "validation macro F1",
+    "test_set_used_for_selection": false
+  },
+  "results": [
+    {
+      "dataset": "diabetes",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "linear_svm",
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\diabetes_encoded.csv",
+        "input_sha256": "123ce738f394095a201da0f65c5e174cdcb19cdf5ec1535aee65e2b0e1e2aae2",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": false,
+        "split_index_sha256": {
+          "train": "a63ece273b4e2de68e7e5c3fb1fa29bf5aaf90c65595259c08a4691f981bd1c1",
+          "validation": "ea6d77f59a5ac204f449e10e2ee7b67b6c0a10234204acfd9cf56c9c6b022c04",
+          "test": "083a94c05e6cbc5f95a573a444009b10aace6afe4c143aa127ea078e15112e76"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 350,
+            "1": 187
+          },
+          "validation": {
+            "0": 75,
+            "1": 40
+          },
+          "test": {
+            "0": 75,
+            "1": 41
+          }
+        },
+        "class_distribution": {
+          "0": 500,
+          "1": 268
+        },
+        "feature_columns": [
+          "Pregnancies",
+          "Glucose",
+          "BloodPressure",
+          "SkinThickness",
+          "Insulin",
+          "BMI",
+          "DiabetesPedigreeFunction",
+          "Age"
+        ],
+        "dropped_columns": [
+          "Outcome"
+        ],
+        "dropped_column_reasons": {
+          "Outcome": "target column"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 6,
+          "checked_feature_names": [
+            "Age",
+            "BMI",
+            "BloodPressure",
+            "DiabetesPedigreeFunction",
+            "Glucose",
+            "Insulin",
+            "Pregnancies",
+            "SkinThickness"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 2,
+          "skipped_features": [
+            {
+              "feature": "BMI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "DiabetesPedigreeFunction",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 1.0
+          },
+          "training_seconds": 6.764,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\diabetes\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.34782608695652173,
+              "pr_auc": 0.7090424164609929,
+              "roc_auc": 0.8303333333333334,
+              "at_selected_threshold": {
+                "threshold": 0.4404470631870087,
+                "f1": 0.72,
+                "precision": 0.6,
+                "recall": 0.9,
+                "accuracy": 0.7565217391304347,
+                "confusion_matrix": [
+                  [
+                    51,
+                    24
+                  ],
+                  [
+                    4,
+                    36
+                  ]
+                ]
+              },
+              "brier_score": 0.1730161548119517,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.6888888888888889,
+                "precision": 0.62,
+                "recall": 0.775,
+                "accuracy": 0.7565217391304347,
+                "confusion_matrix": [
+                  [
+                    56,
+                    19
+                  ],
+                  [
+                    9,
+                    31
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.35344827586206895,
+              "pr_auc": 0.7767709169459773,
+              "roc_auc": 0.8452032520325203,
+              "at_selected_threshold": {
+                "threshold": 0.4404470631870087,
+                "f1": 0.6823529411764706,
+                "precision": 0.6590909090909091,
+                "recall": 0.7073170731707317,
+                "accuracy": 0.7672413793103449,
+                "confusion_matrix": [
+                  [
+                    60,
+                    15
+                  ],
+                  [
+                    12,
+                    29
+                  ]
+                ]
+              },
+              "brier_score": 0.1528130796268353,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.675,
+                "precision": 0.6923076923076923,
+                "recall": 0.6585365853658537,
+                "accuracy": 0.7758620689655172,
+                "confusion_matrix": [
+                  [
+                    63,
+                    12
+                  ],
+                  [
+                    14,
+                    27
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.4404470631870087,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.7090424164609929
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.216,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\diabetes\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.34782608695652173,
+              "pr_auc": 0.6885424726570508,
+              "roc_auc": 0.8223333333333334,
+              "at_selected_threshold": {
+                "threshold": 0.4094663703424722,
+                "f1": 0.7272727272727273,
+                "precision": 0.6101694915254238,
+                "recall": 0.9,
+                "accuracy": 0.7652173913043478,
+                "confusion_matrix": [
+                  [
+                    52,
+                    23
+                  ],
+                  [
+                    4,
+                    36
+                  ]
+                ]
+              },
+              "brier_score": 0.16382475177280728,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.6436781609195402,
+                "precision": 0.5957446808510638,
+                "recall": 0.7,
+                "accuracy": 0.7304347826086957,
+                "confusion_matrix": [
+                  [
+                    56,
+                    19
+                  ],
+                  [
+                    12,
+                    28
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.35344827586206895,
+              "pr_auc": 0.75263642169865,
+              "roc_auc": 0.8377235772357724,
+              "at_selected_threshold": {
+                "threshold": 0.4094663703424722,
+                "f1": 0.6888888888888889,
+                "precision": 0.6326530612244898,
+                "recall": 0.7560975609756098,
+                "accuracy": 0.7586206896551724,
+                "confusion_matrix": [
+                  [
+                    57,
+                    18
+                  ],
+                  [
+                    10,
+                    31
+                  ]
+                ]
+              },
+              "brier_score": 0.15680234595387083,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.65,
+                "precision": 0.6666666666666666,
+                "recall": 0.6341463414634146,
+                "accuracy": 0.7586206896551724,
+                "confusion_matrix": [
+                  [
+                    62,
+                    13
+                  ],
+                  [
+                    15,
+                    26
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.4094663703424722,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.6885424726570508
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 1.8716577540106951
+          },
+          "training_seconds": 1.11,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\diabetes\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.34782608695652173,
+              "pr_auc": 0.6897952174955521,
+              "roc_auc": 0.835,
+              "at_selected_threshold": {
+                "threshold": 0.3766130805015564,
+                "f1": 0.7291666666666666,
+                "precision": 0.625,
+                "recall": 0.875,
+                "accuracy": 0.7739130434782608,
+                "confusion_matrix": [
+                  [
+                    54,
+                    21
+                  ],
+                  [
+                    5,
+                    35
+                  ]
+                ]
+              },
+              "brier_score": 0.16185487806797028,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.6896551724137931,
+                "precision": 0.6382978723404256,
+                "recall": 0.75,
+                "accuracy": 0.7652173913043478,
+                "confusion_matrix": [
+                  [
+                    58,
+                    17
+                  ],
+                  [
+                    10,
+                    30
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.35344827586206895,
+              "pr_auc": 0.7448260402200373,
+              "roc_auc": 0.8094308943089431,
+              "at_selected_threshold": {
+                "threshold": 0.3766130805015564,
+                "f1": 0.6024096385542169,
+                "precision": 0.5952380952380952,
+                "recall": 0.6097560975609756,
+                "accuracy": 0.7155172413793104,
+                "confusion_matrix": [
+                  [
+                    58,
+                    17
+                  ],
+                  [
+                    16,
+                    25
+                  ]
+                ]
+              },
+              "brier_score": 0.17692522704601288,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.6153846153846154,
+                "precision": 0.6486486486486487,
+                "recall": 0.5853658536585366,
+                "accuracy": 0.7413793103448276,
+                "confusion_matrix": [
+                  [
+                    62,
+                    13
+                  ],
+                  [
+                    17,
+                    24
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.3766130805015564,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.6897952174955521
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.007,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\diabetes\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.34782608695652173,
+              "pr_auc": 0.7104942537138759,
+              "roc_auc": 0.8303333333333334,
+              "at_selected_threshold": {
+                "threshold": -0.1050609746889504,
+                "f1": 0.72,
+                "precision": 0.6,
+                "recall": 0.9,
+                "accuracy": 0.7565217391304347,
+                "confusion_matrix": [
+                  [
+                    51,
+                    24
+                  ],
+                  [
+                    4,
+                    36
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.35344827586206895,
+              "pr_auc": 0.7760781420832117,
+              "roc_auc": 0.8445528455284553,
+              "at_selected_threshold": {
+                "threshold": -0.1050609746889504,
+                "f1": 0.6976744186046512,
+                "precision": 0.6666666666666666,
+                "recall": 0.7317073170731707,
+                "accuracy": 0.7758620689655172,
+                "confusion_matrix": [
+                  [
+                    60,
+                    15
+                  ],
+                  [
+                    11,
+                    30
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": -0.1050609746889504,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.7104942537138759
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 429,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.035,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\diabetes\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.34782608695652173,
+              "pr_auc": 0.48468847971443985,
+              "roc_auc": 0.5926666666666666,
+              "at_selected_threshold": {
+                "threshold": 0.32258099985528543,
+                "f1": 0.5396825396825397,
+                "precision": 0.3953488372093023,
+                "recall": 0.85,
+                "accuracy": 0.4956521739130435,
+                "confusion_matrix": [
+                  [
+                    23,
+                    52
+                  ],
+                  [
+                    6,
+                    34
+                  ]
+                ]
+              },
+              "brier_score": 0.2205907933963963,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.23529411764705882,
+                "precision": 0.5454545454545454,
+                "recall": 0.15,
+                "accuracy": 0.6608695652173913,
+                "confusion_matrix": [
+                  [
+                    70,
+                    5
+                  ],
+                  [
+                    34,
+                    6
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.35344827586206895,
+              "pr_auc": 0.4738701900076314,
+              "roc_auc": 0.631869918699187,
+              "at_selected_threshold": {
+                "threshold": 0.32258099985528543,
+                "f1": 0.5546218487394958,
+                "precision": 0.4230769230769231,
+                "recall": 0.8048780487804879,
+                "accuracy": 0.5431034482758621,
+                "confusion_matrix": [
+                  [
+                    30,
+                    45
+                  ],
+                  [
+                    8,
+                    33
+                  ]
+                ]
+              },
+              "brier_score": 0.22161519347005001,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3076923076923077,
+                "precision": 0.7272727272727273,
+                "recall": 0.1951219512195122,
+                "accuracy": 0.6896551724137931,
+                "confusion_matrix": [
+                  [
+                    72,
+                    3
+                  ],
+                  [
+                    33,
+                    8
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.32258099985528543,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.48468847971443985
+          }
+        }
+      },
+      "validation_tied_models": [
+        "linear_svm"
+      ]
+    },
+    {
+      "dataset": "heart",
+      "task_type": "multiclass",
+      "selection_metric": "validation macro F1",
+      "selected_model": "random_forest",
+      "primary_metric": "macro_f1",
+      "metadata": {
+        "input_file": "data\\processed\\heart_disease_uci_encoded.csv",
+        "input_sha256": "a1f2f412ab274a5e3ce2bc534a980ecf250a613efdb0c3b7e383a83e80cf3e7e",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": false,
+        "split_index_sha256": {
+          "train": "40e84e8b0b0de381b7cb51c110388301d27756c44c4ac52d491ee9838ef1f531",
+          "validation": "94b5e1a3b3588e8cd8c8dd56974b4c6ddf7d4fdeb7697adef84562d7ff465594",
+          "test": "efdac2d5334e0e902e3e24bcbcafb7cda6bda0777a6375cf2e24c83d7a066990"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 288,
+            "1": 185,
+            "2": 76,
+            "3": 75,
+            "4": 20
+          },
+          "validation": {
+            "0": 61,
+            "1": 40,
+            "2": 17,
+            "3": 16,
+            "4": 4
+          },
+          "test": {
+            "0": 62,
+            "1": 40,
+            "2": 16,
+            "3": 16,
+            "4": 4
+          }
+        },
+        "class_distribution": {
+          "0": 411,
+          "1": 265,
+          "2": 109,
+          "3": 107,
+          "4": 28
+        },
+        "feature_columns": [
+          "age",
+          "sex",
+          "dataset",
+          "cp",
+          "trestbps",
+          "chol",
+          "fbs",
+          "restecg",
+          "thalch",
+          "exang",
+          "oldpeak",
+          "slope",
+          "ca",
+          "thal"
+        ],
+        "dropped_columns": [
+          "id",
+          "num"
+        ],
+        "dropped_column_reasons": {
+          "id": "id-like column",
+          "num": "target column"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 13,
+          "checked_feature_names": [
+            "age",
+            "ca",
+            "chol",
+            "cp",
+            "dataset",
+            "exang",
+            "fbs",
+            "oldpeak",
+            "restecg",
+            "sex",
+            "slope",
+            "thal",
+            "thalch",
+            "trestbps"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 1,
+          "skipped_features": [
+            {
+              "feature": "oldpeak",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 0.1
+          },
+          "training_seconds": 0.269,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\heart\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "accuracy": 0.5434782608695652,
+              "balanced_accuracy": 0.4511137897782064,
+              "macro_f1": 0.4030748337839394,
+              "macro_precision": 0.40692004074357013,
+              "macro_recall": 0.4511137897782064,
+              "roc_auc_ovr_macro": 0.788195079346935,
+              "confusion_matrix": [
+                [
+                  46,
+                  7,
+                  3,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  18,
+                  7,
+                  5,
+                  6
+                ],
+                [
+                  0,
+                  3,
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  1,
+                  5,
+                  4,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  2
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.9019607843137255,
+                  "recall": 0.7540983606557377,
+                  "f1": 0.8214285714285714,
+                  "support": 61
+                },
+                "1": {
+                  "precision": 0.5454545454545454,
+                  "recall": 0.45,
+                  "f1": 0.4931506849315068,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.17647058823529413,
+                  "recall": 0.17647058823529413,
+                  "f1": 0.17647058823529413,
+                  "support": 17
+                },
+                "3": {
+                  "precision": 0.2857142857142857,
+                  "recall": 0.375,
+                  "f1": 0.32432432432432434,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.125,
+                  "recall": 0.5,
+                  "f1": 0.2,
+                  "support": 4
+                }
+              }
+            },
+            "test": {
+              "accuracy": 0.5144927536231884,
+              "balanced_accuracy": 0.4198387096774193,
+              "macro_f1": 0.3711748120300752,
+              "macro_precision": 0.37898614090084143,
+              "macro_recall": 0.4198387096774193,
+              "roc_auc_ovr_macro": 0.7874427650453744,
+              "confusion_matrix": [
+                [
+                  48,
+                  7,
+                  5,
+                  1,
+                  1
+                ],
+                [
+                  9,
+                  13,
+                  8,
+                  7,
+                  3
+                ],
+                [
+                  0,
+                  2,
+                  4,
+                  7,
+                  3
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  6
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  0,
+                  2
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8275862068965517,
+                  "recall": 0.7741935483870968,
+                  "f1": 0.8,
+                  "support": 62
+                },
+                "1": {
+                  "precision": 0.5416666666666666,
+                  "recall": 0.325,
+                  "f1": 0.40625,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.18181818181818182,
+                  "recall": 0.25,
+                  "f1": 0.21052631578947367,
+                  "support": 16
+                },
+                "3": {
+                  "precision": 0.21052631578947367,
+                  "recall": 0.25,
+                  "f1": 0.22857142857142856,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.13333333333333333,
+                  "recall": 0.5,
+                  "f1": 0.21052631578947367,
+                  "support": 4
+                }
+              }
+            },
+            "selected_threshold": null,
+            "threshold_selection_rule": null,
+            "selection_metric": "validation macro F1",
+            "validation_selection_score": 0.4030748337839394
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.237,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\heart\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "accuracy": 0.5579710144927537,
+              "balanced_accuracy": 0.47193587270973963,
+              "macro_f1": 0.4320503168329255,
+              "macro_precision": 0.4448711755233495,
+              "macro_recall": 0.47193587270973963,
+              "roc_auc_ovr_macro": 0.8387319551248542,
+              "confusion_matrix": [
+                [
+                  48,
+                  5,
+                  5,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  16,
+                  10,
+                  7,
+                  2
+                ],
+                [
+                  0,
+                  2,
+                  4,
+                  6,
+                  5
+                ],
+                [
+                  1,
+                  0,
+                  7,
+                  7,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8888888888888888,
+                  "recall": 0.7868852459016393,
+                  "f1": 0.8347826086956521,
+                  "support": 61
+                },
+                "1": {
+                  "precision": 0.6956521739130435,
+                  "recall": 0.4,
+                  "f1": 0.5079365079365079,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.14814814814814814,
+                  "recall": 0.23529411764705882,
+                  "f1": 0.18181818181818182,
+                  "support": 17
+                },
+                "3": {
+                  "precision": 0.2916666666666667,
+                  "recall": 0.4375,
+                  "f1": 0.35,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.2,
+                  "recall": 0.5,
+                  "f1": 0.2857142857142857,
+                  "support": 4
+                }
+              }
+            },
+            "test": {
+              "accuracy": 0.4855072463768116,
+              "balanced_accuracy": 0.28774193548387095,
+              "macro_f1": 0.28465954513429914,
+              "macro_precision": 0.31290328691863223,
+              "macro_recall": 0.28774193548387095,
+              "roc_auc_ovr_macro": 0.790124412289181,
+              "confusion_matrix": [
+                [
+                  52,
+                  5,
+                  3,
+                  2,
+                  0
+                ],
+                [
+                  11,
+                  9,
+                  11,
+                  8,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  2,
+                  10,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  6,
+                  4,
+                  4
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  3,
+                  0
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8,
+                  "recall": 0.8387096774193549,
+                  "f1": 0.8188976377952756,
+                  "support": 62
+                },
+                "1": {
+                  "precision": 0.5294117647058824,
+                  "recall": 0.225,
+                  "f1": 0.3157894736842105,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.08695652173913043,
+                  "recall": 0.125,
+                  "f1": 0.10256410256410256,
+                  "support": 16
+                },
+                "3": {
+                  "precision": 0.14814814814814814,
+                  "recall": 0.25,
+                  "f1": 0.18604651162790697,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                }
+              }
+            },
+            "selected_threshold": null,
+            "threshold_selection_rule": null,
+            "selection_metric": "validation macro F1",
+            "validation_selection_score": 0.4320503168329255
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "multi:softprob",
+            "eval_metric": "mlogloss",
+            "num_class": 5
+          },
+          "training_seconds": 0.182,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\heart\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "accuracy": 0.6304347826086957,
+              "balanced_accuracy": 0.4025506268081003,
+              "macro_f1": 0.40012288786482336,
+              "macro_precision": 0.4004304068488921,
+              "macro_recall": 0.4025506268081003,
+              "roc_auc_ovr_macro": 0.8330787919209526,
+              "confusion_matrix": [
+                [
+                  52,
+                  6,
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  6,
+                  27,
+                  4,
+                  3,
+                  0
+                ],
+                [
+                  1,
+                  4,
+                  4,
+                  7,
+                  1
+                ],
+                [
+                  4,
+                  4,
+                  3,
+                  4,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  4,
+                  0
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8253968253968254,
+                  "recall": 0.8524590163934426,
+                  "f1": 0.8387096774193549,
+                  "support": 61
+                },
+                "1": {
+                  "precision": 0.6585365853658537,
+                  "recall": 0.675,
+                  "f1": 0.6666666666666666,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.3076923076923077,
+                  "recall": 0.23529411764705882,
+                  "f1": 0.26666666666666666,
+                  "support": 17
+                },
+                "3": {
+                  "precision": 0.21052631578947367,
+                  "recall": 0.25,
+                  "f1": 0.22857142857142856,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                }
+              }
+            },
+            "test": {
+              "accuracy": 0.5942028985507246,
+              "balanced_accuracy": 0.3706451612903226,
+              "macro_f1": 0.3728263097335586,
+              "macro_precision": 0.3837564102564103,
+              "macro_recall": 0.3706451612903226,
+              "roc_auc_ovr_macro": 0.791635857262386,
+              "confusion_matrix": [
+                [
+                  56,
+                  6,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  12,
+                  18,
+                  4,
+                  5,
+                  1
+                ],
+                [
+                  4,
+                  2,
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  3,
+                  4,
+                  3,
+                  3
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  3,
+                  0
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.7466666666666667,
+                  "recall": 0.9032258064516129,
+                  "f1": 0.8175182481751825,
+                  "support": 62
+                },
+                "1": {
+                  "precision": 0.6,
+                  "recall": 0.45,
+                  "f1": 0.5142857142857142,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.38461538461538464,
+                  "recall": 0.3125,
+                  "f1": 0.3448275862068966,
+                  "support": 16
+                },
+                "3": {
+                  "precision": 0.1875,
+                  "recall": 0.1875,
+                  "f1": 0.1875,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                }
+              }
+            },
+            "selected_threshold": null,
+            "threshold_selection_rule": null,
+            "selection_metric": "validation macro F1",
+            "validation_selection_score": 0.40012288786482336
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.019,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\heart\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "accuracy": 0.5652173913043478,
+              "balanced_accuracy": 0.4602145612343298,
+              "macro_f1": 0.4161036524344344,
+              "macro_precision": 0.4207901676867195,
+              "macro_recall": 0.4602145612343298,
+              "roc_auc_ovr_macro": null,
+              "confusion_matrix": [
+                [
+                  49,
+                  3,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  18,
+                  7,
+                  6,
+                  4
+                ],
+                [
+                  0,
+                  3,
+                  4,
+                  6,
+                  4
+                ],
+                [
+                  1,
+                  5,
+                  5,
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  2,
+                  2
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8909090909090909,
+                  "recall": 0.8032786885245902,
+                  "f1": 0.8448275862068966,
+                  "support": 61
+                },
+                "1": {
+                  "precision": 0.6206896551724138,
+                  "recall": 0.45,
+                  "f1": 0.5217391304347826,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.2222222222222222,
+                  "recall": 0.23529411764705882,
+                  "f1": 0.22857142857142856,
+                  "support": 17
+                },
+                "3": {
+                  "precision": 0.22727272727272727,
+                  "recall": 0.3125,
+                  "f1": 0.2631578947368421,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.14285714285714285,
+                  "recall": 0.5,
+                  "f1": 0.2222222222222222,
+                  "support": 4
+                }
+              }
+            },
+            "test": {
+              "accuracy": 0.5217391304347826,
+              "balanced_accuracy": 0.41201612903225804,
+              "macro_f1": 0.36605714285714286,
+              "macro_precision": 0.3779573934837092,
+              "macro_recall": 0.41201612903225804,
+              "roc_auc_ovr_macro": null,
+              "confusion_matrix": [
+                [
+                  51,
+                  5,
+                  5,
+                  1,
+                  0
+                ],
+                [
+                  10,
+                  12,
+                  8,
+                  8,
+                  2
+                ],
+                [
+                  1,
+                  2,
+                  2,
+                  9,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.8095238095238095,
+                  "recall": 0.8225806451612904,
+                  "f1": 0.816,
+                  "support": 62
+                },
+                "1": {
+                  "precision": 0.6,
+                  "recall": 0.3,
+                  "f1": 0.4,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.10526315789473684,
+                  "recall": 0.125,
+                  "f1": 0.11428571428571428,
+                  "support": 16
+                },
+                "3": {
+                  "precision": 0.20833333333333334,
+                  "recall": 0.3125,
+                  "f1": 0.25,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.16666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.25,
+                  "support": 4
+                }
+              }
+            },
+            "selected_threshold": null,
+            "threshold_selection_rule": null,
+            "selection_metric": "validation macro F1",
+            "validation_selection_score": 0.4161036524344344
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 515,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.058,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\heart\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "accuracy": 0.5,
+              "balanced_accuracy": 0.32214320154291226,
+              "macro_f1": 0.33616938616938613,
+              "macro_precision": 0.4009018530261397,
+              "macro_recall": 0.32214320154291226,
+              "roc_auc_ovr_macro": 0.6798453089364929,
+              "confusion_matrix": [
+                [
+                  46,
+                  11,
+                  1,
+                  1,
+                  2
+                ],
+                [
+                  23,
+                  15,
+                  0,
+                  2,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  5,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  5,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.5542168674698795,
+                  "recall": 0.7540983606557377,
+                  "f1": 0.6388888888888888,
+                  "support": 61
+                },
+                "1": {
+                  "precision": 0.39473684210526316,
+                  "recall": 0.375,
+                  "f1": 0.38461538461538464,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.5555555555555556,
+                  "recall": 0.29411764705882354,
+                  "f1": 0.38461538461538464,
+                  "support": 17
+                },
+                "3": {
+                  "precision": 0.5,
+                  "recall": 0.1875,
+                  "f1": 0.2727272727272727,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                }
+              }
+            },
+            "test": {
+              "accuracy": 0.427536231884058,
+              "balanced_accuracy": 0.21693548387096775,
+              "macro_f1": 0.19155629139072847,
+              "macro_precision": 0.17387640449438202,
+              "macro_recall": 0.21693548387096775,
+              "roc_auc_ovr_macro": 0.4970646089356842,
+              "confusion_matrix": [
+                [
+                  44,
+                  18,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  19,
+                  15,
+                  1,
+                  5,
+                  0
+                ],
+                [
+                  11,
+                  4,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  12,
+                  3,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              ],
+              "class_metrics": {
+                "0": {
+                  "precision": 0.4943820224719101,
+                  "recall": 0.7096774193548387,
+                  "f1": 0.5827814569536424,
+                  "support": 62
+                },
+                "1": {
+                  "precision": 0.375,
+                  "recall": 0.375,
+                  "f1": 0.375,
+                  "support": 40
+                },
+                "2": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 16
+                },
+                "3": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 16
+                },
+                "4": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                }
+              }
+            },
+            "selected_threshold": null,
+            "threshold_selection_rule": null,
+            "selection_metric": "validation macro F1",
+            "validation_selection_score": 0.33616938616938613
+          }
+        }
+      },
+      "validation_tied_models": [
+        "random_forest"
+      ]
+    },
+    {
+      "dataset": "kidney",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "logistic_regression",
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\ckd-dataset-v2_encoded.csv",
+        "input_sha256": "181f8471eeafd0998ba38737b02acfde3740d3f05dadf8de394bc305e7cdd922",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": false,
+        "split_index_sha256": {
+          "train": "2c2eca516ed18c4ffeea89031603a3f896ce22965eeb58cfa852bcb5f5152e4f",
+          "validation": "10b48ba33abb514eab89dec6f5c29575873fa3cd4b08ef92d23c4adaf89475df",
+          "test": "4bd797ac6fb51955cd5487329d2d7665422b8baa529daac05f312d5765f53e30"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 90,
+            "1": 50
+          },
+          "validation": {
+            "0": 19,
+            "1": 11
+          },
+          "test": {
+            "0": 19,
+            "1": 11
+          }
+        },
+        "class_distribution": {
+          "0": 128,
+          "1": 72
+        },
+        "feature_columns": [
+          "bp (Diastolic)",
+          "bp limit",
+          "sg",
+          "al",
+          "rbc",
+          "su",
+          "pc",
+          "pcc",
+          "ba",
+          "bgr",
+          "bu",
+          "sod",
+          "sc",
+          "pot",
+          "hemo",
+          "pcv",
+          "rbcc",
+          "wbcc",
+          "htn",
+          "dm",
+          "cad",
+          "appet",
+          "pe",
+          "ane",
+          "grf",
+          "stage",
+          "age"
+        ],
+        "dropped_columns": [
+          "class",
+          "affected"
+        ],
+        "dropped_column_reasons": {
+          "class": "target column",
+          "affected": "target leakage: perfect inverse proxy for class"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 27,
+          "checked_feature_names": [
+            "age",
+            "al",
+            "ane",
+            "appet",
+            "ba",
+            "bgr",
+            "bp (Diastolic)",
+            "bp limit",
+            "bu",
+            "cad",
+            "dm",
+            "grf",
+            "hemo",
+            "htn",
+            "pc",
+            "pcc",
+            "pcv",
+            "pe",
+            "pot",
+            "rbc",
+            "rbcc",
+            "sc",
+            "sg",
+            "sod",
+            "stage",
+            "su",
+            "wbcc"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 0,
+          "skipped_features": []
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 1.0
+          },
+          "training_seconds": 0.067,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\kidney\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.9189695681127442,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.0143072139427769,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9565217391304348,
+                "precision": 0.9166666666666666,
+                "recall": 1.0,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    18,
+                    1
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.9189695681127442,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.0023077142669541647,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.9189695681127442,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 1.0
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.166,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\kidney\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.6924229603721492,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.027160133426999876,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9565217391304348,
+                "precision": 0.9166666666666666,
+                "recall": 1.0,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    18,
+                    1
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.6924229603721492,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.02443800714334786,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6924229603721492,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 1.0
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 1.8
+          },
+          "training_seconds": 0.023,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\kidney\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.6743752956390381,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.012570157647132874,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9565217391304348,
+                "precision": 0.9166666666666666,
+                "recall": 1.0,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    18,
+                    1
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.6743752956390381,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.014798752032220364,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9565217391304348,
+                "precision": 0.9166666666666666,
+                "recall": 1.0,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    18,
+                    1
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6743752956390381,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 1.0
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.01,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\kidney\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 1.293805042273024,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 1.293805042273024,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    19,
+                    0
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": 1.293805042273024,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 1.0
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 112,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.017,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\kidney\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 0.9686586141131597,
+              "roc_auc": 0.9808612440191388,
+              "at_selected_threshold": {
+                "threshold": 0.49115156460964515,
+                "f1": 0.9166666666666666,
+                "precision": 0.8461538461538461,
+                "recall": 1.0,
+                "accuracy": 0.9333333333333333,
+                "confusion_matrix": [
+                  [
+                    17,
+                    2
+                  ],
+                  [
+                    0,
+                    11
+                  ]
+                ]
+              },
+              "brier_score": 0.12352925989196709,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8695652173913043,
+                "precision": 0.8333333333333334,
+                "recall": 0.9090909090909091,
+                "accuracy": 0.9,
+                "confusion_matrix": [
+                  [
+                    17,
+                    2
+                  ],
+                  [
+                    1,
+                    10
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.36666666666666664,
+              "pr_auc": 0.9298094582185492,
+              "roc_auc": 0.952153110047847,
+              "at_selected_threshold": {
+                "threshold": 0.49115156460964515,
+                "f1": 0.8,
+                "precision": 0.7142857142857143,
+                "recall": 0.9090909090909091,
+                "accuracy": 0.8333333333333334,
+                "confusion_matrix": [
+                  [
+                    15,
+                    4
+                  ],
+                  [
+                    1,
+                    10
+                  ]
+                ]
+              },
+              "brier_score": 0.13438431044212104,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8333333333333334,
+                "precision": 0.7692307692307693,
+                "recall": 0.9090909090909091,
+                "accuracy": 0.8666666666666667,
+                "confusion_matrix": [
+                  [
+                    16,
+                    3
+                  ],
+                  [
+                    1,
+                    10
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.49115156460964515,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9686586141131597
+          }
+        }
+      },
+      "validation_tied_models": [
+        "logistic_regression",
+        "random_forest",
+        "xgboost",
+        "linear_svm"
+      ]
+    },
+    {
+      "dataset": "brfss_diabetes",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "xgboost",
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\brfss_diabetes.csv",
+        "input_sha256": "8f1eff87c7d48baa70046451e2109af79aecf298642ffc4c0cb995c997b5e247",
+        "reference_train_config_input_sha256": "8f1eff87c7d48baa70046451e2109af79aecf298642ffc4c0cb995c997b5e247",
+        "input_matches_saved_training_config": true,
+        "split_index_sha256": {
+          "train": "17a610296c79a7bac449df6a51331b2c90adcb136ed8a607c7955c5db485716b",
+          "validation": "b0c2567829c3b5dcee4dff52c9ef810af2a323741247204959bb675ab2e6042b",
+          "test": "d709f51555ca7b99e700ab9094b590e5ce225668977d3643aff84e8dd474003a"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 263287,
+            "1": 46066
+          },
+          "validation": {
+            "0": 56419,
+            "1": 9871
+          },
+          "test": {
+            "0": 56419,
+            "1": 9872
+          }
+        },
+        "class_distribution": {
+          "0": 376125,
+          "1": 65809
+        },
+        "feature_columns": [
+          "_AGE80",
+          "PHYSHLTH",
+          "MENTHLTH",
+          "_BMI5",
+          "GENHLTH",
+          "EXERANY2",
+          "_SMOKER3",
+          "SEXVAR",
+          "EDUCA",
+          "INCOME3",
+          "EMPLOY1",
+          "_RACE"
+        ],
+        "dropped_columns": [
+          "target",
+          "_LLCPWT"
+        ],
+        "dropped_column_reasons": {
+          "target": "target column",
+          "_LLCPWT": "survey weight; retained for analysis, not a predictive feature"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 11,
+          "checked_feature_names": [
+            "EDUCA",
+            "EMPLOY1",
+            "EXERANY2",
+            "GENHLTH",
+            "INCOME3",
+            "MENTHLTH",
+            "PHYSHLTH",
+            "SEXVAR",
+            "_AGE80",
+            "_BMI5",
+            "_RACE",
+            "_SMOKER3"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 1,
+          "skipped_features": [
+            {
+              "feature": "_BMI5",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 0.1
+          },
+          "training_seconds": 8.609,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.3841391815570987,
+              "roc_auc": 0.7984757757460148,
+              "at_selected_threshold": {
+                "threshold": 0.5737809407675958,
+                "f1": 0.4415495839585323,
+                "precision": 0.33280213848763684,
+                "recall": 0.6558606017627393,
+                "accuracy": 0.7529642480012069,
+                "confusion_matrix": [
+                  [
+                    43440,
+                    12979
+                  ],
+                  [
+                    3397,
+                    6474
+                  ]
+                ]
+              },
+              "brier_score": 0.18854447698479956,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.43324584426946633,
+                "precision": 0.3041893607436832,
+                "recall": 0.7525073447472393,
+                "accuracy": 0.7068336098959119,
+                "confusion_matrix": [
+                  [
+                    39428,
+                    16991
+                  ],
+                  [
+                    2443,
+                    7428
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.3714163525769986,
+              "roc_auc": 0.7941887814713384,
+              "at_selected_threshold": {
+                "threshold": 0.5737809407675958,
+                "f1": 0.43915541804086905,
+                "precision": 0.33051845027892934,
+                "recall": 0.6541734197730956,
+                "accuracy": 0.7511728590608077,
+                "confusion_matrix": [
+                  [
+                    43338,
+                    13081
+                  ],
+                  [
+                    3414,
+                    6458
+                  ]
+                ]
+              },
+              "brier_score": 0.19024137359993257,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4302982868075485,
+                "precision": 0.3014010152284264,
+                "recall": 0.7518233387358185,
+                "accuracy": 0.7035344164366204,
+                "confusion_matrix": [
+                  [
+                    39216,
+                    17203
+                  ],
+                  [
+                    2450,
+                    7422
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.5737809407675958,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.3841391815570987
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 72.871,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.3944527584248904,
+              "roc_auc": 0.8030901371448218,
+              "at_selected_threshold": {
+                "threshold": 0.5748118730246098,
+                "f1": 0.4493485580442102,
+                "precision": 0.3517446857273821,
+                "recall": 0.6219228041738426,
+                "accuracy": 0.7730276059737518,
+                "confusion_matrix": [
+                  [
+                    45105,
+                    11314
+                  ],
+                  [
+                    3732,
+                    6139
+                  ]
+                ]
+              },
+              "brier_score": 0.17163498236704888,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4401879291651608,
+                "precision": 0.31320447434963355,
+                "recall": 0.7403505217303211,
+                "accuracy": 0.7195957157942374,
+                "confusion_matrix": [
+                  [
+                    40394,
+                    16025
+                  ],
+                  [
+                    2563,
+                    7308
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.3848631651608557,
+              "roc_auc": 0.8001386570664278,
+              "at_selected_threshold": {
+                "threshold": 0.5748118730246098,
+                "f1": 0.44687579513649084,
+                "precision": 0.3484891433754748,
+                "recall": 0.6226701782820098,
+                "accuracy": 0.770451494169646,
+                "confusion_matrix": [
+                  [
+                    44927,
+                    11492
+                  ],
+                  [
+                    3725,
+                    6147
+                  ]
+                ]
+              },
+              "brier_score": 0.1731700081969032,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4386433957163027,
+                "precision": 0.3117820386898407,
+                "recall": 0.7395664505672609,
+                "accuracy": 0.7181065302982306,
+                "confusion_matrix": [
+                  [
+                    40303,
+                    16116
+                  ],
+                  [
+                    2571,
+                    7301
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.5748118730246098,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.3944527584248904
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 5.715430035166935
+          },
+          "training_seconds": 3.223,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.406380268231357,
+              "roc_auc": 0.8070335244324234,
+              "at_selected_threshold": {
+                "threshold": 0.6192998886108398,
+                "f1": 0.45597369382535624,
+                "precision": 0.3565918052460141,
+                "recall": 0.6321547968797487,
+                "accuracy": 0.7753809020968472,
+                "confusion_matrix": [
+                  [
+                    45160,
+                    11259
+                  ],
+                  [
+                    3631,
+                    6240
+                  ]
+                ]
+              },
+              "brier_score": 0.18680810928344727,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4334068141864553,
+                "precision": 0.2990834167757837,
+                "recall": 0.7867490629115591,
+                "accuracy": 0.6936943732086287,
+                "confusion_matrix": [
+                  [
+                    38219,
+                    18200
+                  ],
+                  [
+                    2105,
+                    7766
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.39353751805242476,
+              "roc_auc": 0.8035303586576392,
+              "at_selected_threshold": {
+                "threshold": 0.6192998886108398,
+                "f1": 0.44913321993413197,
+                "precision": 0.34940030407117517,
+                "recall": 0.6285453808752026,
+                "accuracy": 0.7703911541536559,
+                "confusion_matrix": [
+                  [
+                    44865,
+                    11554
+                  ],
+                  [
+                    3667,
+                    6205
+                  ]
+                ]
+              },
+              "brier_score": 0.18864914774894714,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.43283002109470414,
+                "precision": 0.2980960391497171,
+                "recall": 0.7898095623987034,
+                "accuracy": 0.6917530283145525,
+                "confusion_matrix": [
+                  [
+                    38060,
+                    18359
+                  ],
+                  [
+                    2075,
+                    7797
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6192998886108398,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.406380268231357
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 1.931,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.38447654724399327,
+              "roc_auc": 0.7983904013882093,
+              "at_selected_threshold": {
+                "threshold": 0.14932694844802485,
+                "f1": 0.4416523356613905,
+                "precision": 0.33787992696810226,
+                "recall": 0.6374227535204133,
+                "accuracy": 0.760009051138935,
+                "confusion_matrix": [
+                  [
+                    44089,
+                    12330
+                  ],
+                  [
+                    3579,
+                    6292
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.3713574398833115,
+              "roc_auc": 0.7941023313194692,
+              "at_selected_threshold": {
+                "threshold": 0.14932694844802485,
+                "f1": 0.4380625503449725,
+                "precision": 0.3347786521064183,
+                "recall": 0.6335089141004863,
+                "accuracy": 0.7579611108596944,
+                "confusion_matrix": [
+                  [
+                    43992,
+                    12427
+                  ],
+                  [
+                    3618,
+                    6254
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": 0.14932694844802485,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.38447654724399327
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 1024,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 4.25,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.4025434034328649,
+              "roc_auc": 0.8063262016667557,
+              "at_selected_threshold": {
+                "threshold": 0.2224162098409395,
+                "f1": 0.45551574580426174,
+                "precision": 0.3628334534967556,
+                "recall": 0.6117921183264107,
+                "accuracy": 0.782214511992759,
+                "confusion_matrix": [
+                  [
+                    45814,
+                    10605
+                  ],
+                  [
+                    3832,
+                    6039
+                  ]
+                ]
+              },
+              "brier_score": 0.10581088249412175,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.1593444909344491,
+                "precision": 0.5708931917551531,
+                "recall": 0.0925944686455273,
+                "accuracy": 0.8545180268517122,
+                "confusion_matrix": [
+                  [
+                    55732,
+                    687
+                  ],
+                  [
+                    8957,
+                    914
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.3858927532385496,
+              "roc_auc": 0.8012586569368694,
+              "at_selected_threshold": {
+                "threshold": 0.2224162098409395,
+                "f1": 0.4468013593755835,
+                "precision": 0.3538598047914818,
+                "recall": 0.6059562398703403,
+                "accuracy": 0.7765458357846465,
+                "confusion_matrix": [
+                  [
+                    45496,
+                    10923
+                  ],
+                  [
+                    3890,
+                    5982
+                  ]
+                ]
+              },
+              "brier_score": 0.10699580882764198,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.15014386607376407,
+                "precision": 0.5391358797745773,
+                "recall": 0.0872163695299838,
+                "accuracy": 0.8529664660361135,
+                "confusion_matrix": [
+                  [
+                    55683,
+                    736
+                  ],
+                  [
+                    9011,
+                    861
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.2224162098409395,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.4025434034328649
+          }
+        },
+        "hist_gradient_boosting": {
+          "status": "completed",
+          "parameters": {
+            "learning_rate": 0.1,
+            "max_iter": 150,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0,
+            "class_weight": "balanced"
+          },
+          "training_seconds": 5.165,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_diabetes\\hist_gradient_boosting.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.14890632071202292,
+              "pr_auc": 0.4054787276169618,
+              "roc_auc": 0.8071337323739125,
+              "at_selected_threshold": {
+                "threshold": 0.6450694990061777,
+                "f1": 0.4558914728682171,
+                "precision": 0.36920082867725534,
+                "recall": 0.5957856346874684,
+                "accuracy": 0.7882335193845226,
+                "confusion_matrix": [
+                  [
+                    46371,
+                    10048
+                  ],
+                  [
+                    3990,
+                    5881
+                  ]
+                ]
+              },
+              "brier_score": 0.18692762545077668,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4337543820599855,
+                "precision": 0.29899121629396647,
+                "recall": 0.7896869618073143,
+                "accuracy": 0.6929853673253884,
+                "confusion_matrix": [
+                  [
+                    38143,
+                    18276
+                  ],
+                  [
+                    2076,
+                    7795
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.14891915946357726,
+              "pr_auc": 0.3925859192435062,
+              "roc_auc": 0.8033412626406102,
+              "at_selected_threshold": {
+                "threshold": 0.6450694990061777,
+                "f1": 0.44893239805750407,
+                "precision": 0.3623242503421675,
+                "recall": 0.5899513776337115,
+                "accuracy": 0.7843146128433724,
+                "confusion_matrix": [
+                  [
+                    46169,
+                    10250
+                  ],
+                  [
+                    4048,
+                    5824
+                  ]
+                ]
+              },
+              "brier_score": 0.18876984869115102,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.43240548400498546,
+                "precision": 0.29756413677429194,
+                "recall": 0.7907212317666127,
+                "accuracy": 0.6908630130786985,
+                "confusion_matrix": [
+                  [
+                    37992,
+                    18427
+                  ],
+                  [
+                    2066,
+                    7806
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6450694990061777,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.4054787276169618
+          }
+        }
+      },
+      "validation_tied_models": [
+        "xgboost"
+      ]
+    },
+    {
+      "dataset": "brfss_heart",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "xgboost",
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\brfss_heart.csv",
+        "input_sha256": "ba3636c1973381d12e115cfb3dcff834023883cf3c73190a3cab330f56dd1133",
+        "reference_train_config_input_sha256": "ba3636c1973381d12e115cfb3dcff834023883cf3c73190a3cab330f56dd1133",
+        "input_matches_saved_training_config": true,
+        "split_index_sha256": {
+          "train": "d0092ad2dd2fe4bc36108111c4675ed9bb7b0c432b81b7abfdda0577fdd3fb5a",
+          "validation": "3f44660c8aef01625d742444fc89d781c7e46190e07eb5daca0914c00c554f6a",
+          "test": "56c9f29686ad197094d32d1d7183b0c3ad2c19623739f0785d93fb5e99ead853"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 287087,
+            "1": 29637
+          },
+          "validation": {
+            "0": 61519,
+            "1": 6351
+          },
+          "test": {
+            "0": 61520,
+            "1": 6350
+          }
+        },
+        "class_distribution": {
+          "0": 410126,
+          "1": 42338
+        },
+        "feature_columns": [
+          "_AGE80",
+          "PHYSHLTH",
+          "MENTHLTH",
+          "_BMI5",
+          "GENHLTH",
+          "EXERANY2",
+          "_SMOKER3",
+          "SEXVAR",
+          "EDUCA",
+          "INCOME3",
+          "EMPLOY1",
+          "_RACE"
+        ],
+        "dropped_columns": [
+          "target",
+          "_LLCPWT"
+        ],
+        "dropped_column_reasons": {
+          "target": "target column",
+          "_LLCPWT": "survey weight; retained for analysis, not a predictive feature"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 11,
+          "checked_feature_names": [
+            "EDUCA",
+            "EMPLOY1",
+            "EXERANY2",
+            "GENHLTH",
+            "INCOME3",
+            "MENTHLTH",
+            "PHYSHLTH",
+            "SEXVAR",
+            "_AGE80",
+            "_BMI5",
+            "_RACE",
+            "_SMOKER3"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 1,
+          "skipped_features": [
+            {
+              "feature": "_BMI5",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 100.0
+          },
+          "training_seconds": 7.797,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.3107407086899257,
+              "roc_auc": 0.8198792008856126,
+              "at_selected_threshold": {
+                "threshold": 0.6919079295873629,
+                "f1": 0.376358458766781,
+                "precision": 0.29826823876197495,
+                "recall": 0.5098409699259959,
+                "accuracy": 0.841888905260056,
+                "confusion_matrix": [
+                  [
+                    53901,
+                    7618
+                  ],
+                  [
+                    3113,
+                    3238
+                  ]
+                ]
+              },
+              "brier_score": 0.17963083921221207,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.34412160066177233,
+                "precision": 0.2202806460153561,
+                "recall": 0.786017949929145,
+                "accuracy": 0.7196257551200825,
+                "confusion_matrix": [
+                  [
+                    43849,
+                    17670
+                  ],
+                  [
+                    1359,
+                    4992
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.31442303377851694,
+              "roc_auc": 0.8242608101328037,
+              "at_selected_threshold": {
+                "threshold": 0.6919079295873629,
+                "f1": 0.3889244372055145,
+                "precision": 0.3083663868646804,
+                "recall": 0.5264566929133858,
+                "accuracy": 0.8452188006482982,
+                "confusion_matrix": [
+                  [
+                    54022,
+                    7498
+                  ],
+                  [
+                    3007,
+                    3343
+                  ]
+                ]
+              },
+              "brier_score": 0.17886143158675571,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.34418508000277065,
+                "precision": 0.2206091280412005,
+                "recall": 0.7825196850393701,
+                "accuracy": 0.7209960218063945,
+                "confusion_matrix": [
+                  [
+                    43965,
+                    17555
+                  ],
+                  [
+                    1381,
+                    4969
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6919079295873629,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.3107407086899257
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 74.117,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.30644419890448804,
+              "roc_auc": 0.8174556594839446,
+              "at_selected_threshold": {
+                "threshold": 0.644025766363997,
+                "f1": 0.37129392113583487,
+                "precision": 0.29888590088359585,
+                "recall": 0.49000157455518817,
+                "accuracy": 0.8447178429350228,
+                "confusion_matrix": [
+                  [
+                    54219,
+                    7300
+                  ],
+                  [
+                    3239,
+                    3112
+                  ]
+                ]
+              },
+              "brier_score": 0.15377354855467826,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3543386820377006,
+                "precision": 0.23539456662354463,
+                "recall": 0.716265155093686,
+                "accuracy": 0.7557389126270811,
+                "confusion_matrix": [
+                  [
+                    46743,
+                    14776
+                  ],
+                  [
+                    1802,
+                    4549
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.31134260818783827,
+              "roc_auc": 0.8225212631702897,
+              "at_selected_threshold": {
+                "threshold": 0.644025766363997,
+                "f1": 0.38272195005376985,
+                "precision": 0.30833654216403544,
+                "recall": 0.5044094488188976,
+                "accuracy": 0.8477677913658465,
+                "confusion_matrix": [
+                  [
+                    54335,
+                    7185
+                  ],
+                  [
+                    3147,
+                    3203
+                  ]
+                ]
+              },
+              "brier_score": 0.15244372459260236,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3576879427073142,
+                "precision": 0.23798364838827266,
+                "recall": 0.7196850393700788,
+                "accuracy": 0.7581700309415058,
+                "confusion_matrix": [
+                  [
+                    46887,
+                    14633
+                  ],
+                  [
+                    1780,
+                    4570
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.644025766363997,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.30644419890448804
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 9.686776664304753
+          },
+          "training_seconds": 3.202,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.3164687451230361,
+              "roc_auc": 0.8226528203274407,
+              "at_selected_threshold": {
+                "threshold": 0.6581674814224243,
+                "f1": 0.3770557161367487,
+                "precision": 0.27582938388625594,
+                "recall": 0.5956542276806802,
+                "accuracy": 0.8158243701193458,
+                "confusion_matrix": [
+                  [
+                    51587,
+                    9932
+                  ],
+                  [
+                    2568,
+                    3783
+                  ]
+                ]
+              },
+              "brier_score": 0.17875367403030396,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3425377155172414,
+                "precision": 0.2178624973227672,
+                "recall": 0.8008187686978429,
+                "accuracy": 0.7123324001768087,
+                "confusion_matrix": [
+                  [
+                    43260,
+                    18259
+                  ],
+                  [
+                    1265,
+                    5086
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.3218588312050457,
+              "roc_auc": 0.8276130251477017,
+              "at_selected_threshold": {
+                "threshold": 0.6581674814224243,
+                "f1": 0.38620277140863324,
+                "precision": 0.2825262543757293,
+                "recall": 0.6100787401574803,
+                "accuracy": 0.81856490349197,
+                "confusion_matrix": [
+                  [
+                    51682,
+                    9838
+                  ],
+                  [
+                    2476,
+                    3874
+                  ]
+                ]
+              },
+              "brier_score": 0.17778950929641724,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3435748531298535,
+                "precision": 0.2186694172253739,
+                "recall": 0.8012598425196851,
+                "accuracy": 0.7135405923088257,
+                "confusion_matrix": [
+                  [
+                    43340,
+                    18180
+                  ],
+                  [
+                    1262,
+                    5088
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6581674814224243,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.3164687451230361
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 1.874,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.31008869868586525,
+              "roc_auc": 0.81949666631277,
+              "at_selected_threshold": {
+                "threshold": 0.3410798089153221,
+                "f1": 0.3750666587663684,
+                "precision": 0.3006840205206156,
+                "recall": 0.49834671705243266,
+                "accuracy": 0.8445999705318992,
+                "confusion_matrix": [
+                  [
+                    54158,
+                    7361
+                  ],
+                  [
+                    3186,
+                    3165
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.3140075216140503,
+              "roc_auc": 0.8239110717467207,
+              "at_selected_threshold": {
+                "threshold": 0.3410798089153221,
+                "f1": 0.385731272294887,
+                "precision": 0.30983763132760267,
+                "recall": 0.5108661417322835,
+                "accuracy": 0.8477677913658465,
+                "confusion_matrix": [
+                  [
+                    54294,
+                    7226
+                  ],
+                  [
+                    3106,
+                    3244
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": 0.3410798089153221,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.31008869868586525
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 1024,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 4.753,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.31023607311216694,
+              "roc_auc": 0.8194105788215008,
+              "at_selected_threshold": {
+                "threshold": 0.18194822260567994,
+                "f1": 0.3738898756660746,
+                "precision": 0.2887269609944278,
+                "recall": 0.5303101873720674,
+                "accuracy": 0.8337999115956977,
+                "confusion_matrix": [
+                  [
+                    53222,
+                    8297
+                  ],
+                  [
+                    2983,
+                    3368
+                  ]
+                ]
+              },
+              "brier_score": 0.07337528557198467,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.07068485115119519,
+                "precision": 0.5149572649572649,
+                "recall": 0.037946780034640214,
+                "accuracy": 0.9066303226757035,
+                "confusion_matrix": [
+                  [
+                    61292,
+                    227
+                  ],
+                  [
+                    6110,
+                    241
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.31710794532399134,
+              "roc_auc": 0.8241511908296898,
+              "at_selected_threshold": {
+                "threshold": 0.18194822260567994,
+                "f1": 0.38645462633451955,
+                "precision": 0.29869348461406225,
+                "recall": 0.547244094488189,
+                "accuracy": 0.837424487991749,
+                "confusion_matrix": [
+                  [
+                    53361,
+                    8159
+                  ],
+                  [
+                    2875,
+                    3475
+                  ]
+                ]
+              },
+              "brier_score": 0.07289150532597502,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.07081199707388441,
+                "precision": 0.49896907216494846,
+                "recall": 0.03811023622047244,
+                "accuracy": 0.9064240459702372,
+                "confusion_matrix": [
+                  [
+                    61277,
+                    243
+                  ],
+                  [
+                    6108,
+                    242
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.18194822260567994,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.31023607311216694
+          }
+        },
+        "hist_gradient_boosting": {
+          "status": "completed",
+          "parameters": {
+            "learning_rate": 0.1,
+            "max_iter": 150,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0,
+            "class_weight": "balanced"
+          },
+          "training_seconds": 3.793,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_heart\\hist_gradient_boosting.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.09357595402976278,
+              "pr_auc": 0.3158476160289319,
+              "roc_auc": 0.821991976297727,
+              "at_selected_threshold": {
+                "threshold": 0.7155965138258381,
+                "f1": 0.37647772052137013,
+                "precision": 0.3060922712933754,
+                "recall": 0.4888993859234766,
+                "accuracy": 0.8484602917341977,
+                "confusion_matrix": [
+                  [
+                    54480,
+                    7039
+                  ],
+                  [
+                    3246,
+                    3105
+                  ]
+                ]
+              },
+              "brier_score": 0.1790360171022004,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3413716665547122,
+                "precision": 0.2169662297741536,
+                "recall": 0.8001889466225791,
+                "accuracy": 0.7110652718432297,
+                "confusion_matrix": [
+                  [
+                    43178,
+                    18341
+                  ],
+                  [
+                    1269,
+                    5082
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.09356121997937233,
+              "pr_auc": 0.321381363774587,
+              "roc_auc": 0.8273159781595897,
+              "at_selected_threshold": {
+                "threshold": 0.7155965138258381,
+                "f1": 0.3920688818821247,
+                "precision": 0.318773417471899,
+                "recall": 0.5091338582677165,
+                "accuracy": 0.8522764107853249,
+                "confusion_matrix": [
+                  [
+                    54611,
+                    6909
+                  ],
+                  [
+                    3117,
+                    3233
+                  ]
+                ]
+              },
+              "brier_score": 0.17811856482575386,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.3435086180726549,
+                "precision": 0.21856891445250462,
+                "recall": 0.8018897637795276,
+                "accuracy": 0.7132311772506262,
+                "confusion_matrix": [
+                  [
+                    43315,
+                    18205
+                  ],
+                  [
+                    1258,
+                    5092
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7155965138258381,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.3158476160289319
+          }
+        }
+      },
+      "validation_tied_models": [
+        "xgboost"
+      ]
+    },
+    {
+      "dataset": "brfss_kidney",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "xgboost",
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\brfss_kidney.csv",
+        "input_sha256": "c203a56aa8c5c03153be0a0ecb34c11cb4217ee7285d02e5cbec424886c7698c",
+        "reference_train_config_input_sha256": "c203a56aa8c5c03153be0a0ecb34c11cb4217ee7285d02e5cbec424886c7698c",
+        "input_matches_saved_training_config": true,
+        "split_index_sha256": {
+          "train": "70e8af9103b9ae16a1e35df1a236e1370fca720d5dd45a3da64365c8d3e4f37c",
+          "validation": "d00b14a0fab0fdc0a9daf1c478d8e12bbf2d27352b59164ee5d267a58f1d81d4",
+          "test": "aa1fa89d2a439d0b15e09fff77cef8d2aae388d71fbdb59dad31a5baba803740"
+        },
+        "split_class_counts": {
+          "train": {
+            "0": 302357,
+            "1": 16626
+          },
+          "validation": {
+            "0": 64791,
+            "1": 3563
+          },
+          "test": {
+            "0": 64791,
+            "1": 3563
+          }
+        },
+        "class_distribution": {
+          "0": 431939,
+          "1": 23752
+        },
+        "feature_columns": [
+          "_AGE80",
+          "PHYSHLTH",
+          "MENTHLTH",
+          "_BMI5",
+          "GENHLTH",
+          "EXERANY2",
+          "_SMOKER3",
+          "SEXVAR",
+          "EDUCA",
+          "INCOME3",
+          "EMPLOY1",
+          "_RACE"
+        ],
+        "dropped_columns": [
+          "target",
+          "_LLCPWT"
+        ],
+        "dropped_column_reasons": {
+          "target": "target column",
+          "_LLCPWT": "survey weight; retained for analysis, not a predictive feature"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 11,
+          "checked_feature_names": [
+            "EDUCA",
+            "EMPLOY1",
+            "EXERANY2",
+            "GENHLTH",
+            "INCOME3",
+            "MENTHLTH",
+            "PHYSHLTH",
+            "SEXVAR",
+            "_AGE80",
+            "_BMI5",
+            "_RACE",
+            "_SMOKER3"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 1,
+          "skipped_features": [
+            {
+              "feature": "_BMI5",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 0.1
+          },
+          "training_seconds": 7.712,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.1583801031645684,
+              "roc_auc": 0.7836460972313174,
+              "at_selected_threshold": {
+                "threshold": 0.6937653312995545,
+                "f1": 0.24602366214839771,
+                "precision": 0.17065217391304346,
+                "recall": 0.44063991018804377,
+                "accuracy": 0.8592181876700705,
+                "confusion_matrix": [
+                  [
+                    57161,
+                    7630
+                  ],
+                  [
+                    1993,
+                    1570
+                  ]
+                ]
+              },
+              "brier_score": 0.19352343400905736,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.2015105624353027,
+                "precision": 0.116696269982238,
+                "recall": 0.7375806904294134,
+                "accuracy": 0.6953067852649443,
+                "confusion_matrix": [
+                  [
+                    44899,
+                    19892
+                  ],
+                  [
+                    935,
+                    2628
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.16963088375262567,
+              "roc_auc": 0.7911953715916884,
+              "at_selected_threshold": {
+                "threshold": 0.6937653312995545,
+                "f1": 0.25079314720812185,
+                "precision": 0.1747927031509121,
+                "recall": 0.44372719618299183,
+                "accuracy": 0.8618076484185271,
+                "confusion_matrix": [
+                  [
+                    57327,
+                    7464
+                  ],
+                  [
+                    1982,
+                    1581
+                  ]
+                ]
+              },
+              "brier_score": 0.19240602708369384,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.20637050097742343,
+                "precision": 0.11950634821983486,
+                "recall": 0.7555430816727476,
+                "accuracy": 0.6970916113175527,
+                "confusion_matrix": [
+                  [
+                    44957,
+                    19834
+                  ],
+                  [
+                    871,
+                    2692
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6937653312995545,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.1583801031645684
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 67.083,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.15332036371246005,
+              "roc_auc": 0.7794449575257922,
+              "at_selected_threshold": {
+                "threshold": 0.6439658334296721,
+                "f1": 0.23349797934440952,
+                "precision": 0.1716851558372953,
+                "recall": 0.36486107213022734,
+                "accuracy": 0.8751353249261199,
+                "confusion_matrix": [
+                  [
+                    58519,
+                    6272
+                  ],
+                  [
+                    2263,
+                    1300
+                  ]
+                ]
+              },
+              "brier_score": 0.14629713616660664,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.2180962866579922,
+                "precision": 0.13271210183324197,
+                "recall": 0.6115632893628964,
+                "accuracy": 0.7714252274921731,
+                "confusion_matrix": [
+                  [
+                    50551,
+                    14240
+                  ],
+                  [
+                    1384,
+                    2179
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.16116106136306693,
+              "roc_auc": 0.7854410589046021,
+              "at_selected_threshold": {
+                "threshold": 0.6439658334296721,
+                "f1": 0.24280098729317123,
+                "precision": 0.18004338394793926,
+                "recall": 0.3727196182991861,
+                "accuracy": 0.8788220148052784,
+                "confusion_matrix": [
+                  [
+                    58743,
+                    6048
+                  ],
+                  [
+                    2235,
+                    1328
+                  ]
+                ]
+              },
+              "brier_score": 0.14521221377072993,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.22406722016604982,
+                "precision": 0.13632767330046863,
+                "recall": 0.6286836935166994,
+                "accuracy": 0.7730344968838693,
+                "confusion_matrix": [
+                  [
+                    50600,
+                    14191
+                  ],
+                  [
+                    1323,
+                    2240
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6439658334296721,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.15332036371246005
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 18.185793335739202
+          },
+          "training_seconds": 2.881,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.1651141368497464,
+              "roc_auc": 0.7878971827170811,
+              "at_selected_threshold": {
+                "threshold": 0.7349583506584167,
+                "f1": 0.2492665846503265,
+                "precision": 0.1880354083380925,
+                "recall": 0.369632332304238,
+                "accuracy": 0.8839424174152207,
+                "confusion_matrix": [
+                  [
+                    59104,
+                    5687
+                  ],
+                  [
+                    2246,
+                    1317
+                  ]
+                ]
+              },
+              "brier_score": 0.19122926890850067,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.2005288837573094,
+                "precision": 0.11560594348535601,
+                "recall": 0.7555430816727476,
+                "accuracy": 0.6859730227931065,
+                "confusion_matrix": [
+                  [
+                    44197,
+                    20594
+                  ],
+                  [
+                    871,
+                    2692
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.17286321766534696,
+              "roc_auc": 0.7953270008928252,
+              "at_selected_threshold": {
+                "threshold": 0.7349583506584167,
+                "f1": 0.2565670073550482,
+                "precision": 0.19446857804807413,
+                "recall": 0.37692955374684256,
+                "accuracy": 0.8861368756766246,
+                "confusion_matrix": [
+                  [
+                    59228,
+                    5563
+                  ],
+                  [
+                    2220,
+                    1343
+                  ]
+                ]
+              },
+              "brier_score": 0.19018705189228058,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.204952011054263,
+                "precision": 0.11820453174808306,
+                "recall": 0.7701375245579568,
+                "accuracy": 0.6885478538198203,
+                "confusion_matrix": [
+                  [
+                    44321,
+                    20470
+                  ],
+                  [
+                    819,
+                    2744
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7349583506584167,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.1651141368497464
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 1.606,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.15799660851478178,
+              "roc_auc": 0.7834747827719184,
+              "at_selected_threshold": {
+                "threshold": 0.31836560924133556,
+                "f1": 0.2448559670781893,
+                "precision": 0.16585365853658537,
+                "recall": 0.4675834970530452,
+                "accuracy": 0.8496649793720923,
+                "confusion_matrix": [
+                  [
+                    56412,
+                    8379
+                  ],
+                  [
+                    1897,
+                    1666
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.16924496180317408,
+              "roc_auc": 0.7909195002114205,
+              "at_selected_threshold": {
+                "threshold": 0.31836560924133556,
+                "f1": 0.25027932960893856,
+                "precision": 0.17035084161427702,
+                "recall": 0.4715127701375246,
+                "accuracy": 0.8527518506598004,
+                "confusion_matrix": [
+                  [
+                    56609,
+                    8182
+                  ],
+                  [
+                    1883,
+                    1680
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": 0.31836560924133556,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.15799660851478178
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 1024,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 3.561,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.15267399157807002,
+              "roc_auc": 0.7723186801727506,
+              "at_selected_threshold": {
+                "threshold": 0.09784803132812729,
+                "f1": 0.23484325898674024,
+                "precision": 0.16153521720792915,
+                "recall": 0.42997474038731404,
+                "accuracy": 0.8539514878427013,
+                "confusion_matrix": [
+                  [
+                    56839,
+                    7952
+                  ],
+                  [
+                    2031,
+                    1532
+                  ]
+                ]
+              },
+              "brier_score": 0.04667088653985705,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "accuracy": 0.9478743014307868,
+                "confusion_matrix": [
+                  [
+                    64791,
+                    0
+                  ],
+                  [
+                    3563,
+                    0
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.15735635817495072,
+              "roc_auc": 0.7776302839467856,
+              "at_selected_threshold": {
+                "threshold": 0.09784803132812729,
+                "f1": 0.24042373531895295,
+                "precision": 0.165469146238377,
+                "recall": 0.43951726073533537,
+                "accuracy": 0.8552389033560581,
+                "confusion_matrix": [
+                  [
+                    56893,
+                    7898
+                  ],
+                  [
+                    1997,
+                    1566
+                  ]
+                ]
+              },
+              "brier_score": 0.04650614588516402,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "accuracy": 0.9478743014307868,
+                "confusion_matrix": [
+                  [
+                    64791,
+                    0
+                  ],
+                  [
+                    3563,
+                    0
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.09784803132812729,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.15267399157807002
+          }
+        },
+        "hist_gradient_boosting": {
+          "status": "completed",
+          "parameters": {
+            "learning_rate": 0.1,
+            "max_iter": 150,
+            "max_leaf_nodes": 15,
+            "l2_regularization": 1.0,
+            "class_weight": "balanced"
+          },
+          "training_seconds": 2.82,
+          "warnings": [],
+          "artifact_path": "models\\comparison_candidates\\brfss_kidney\\hist_gradient_boosting.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.16450546238658473,
+              "roc_auc": 0.7870005260074717,
+              "at_selected_threshold": {
+                "threshold": 0.7279118735046722,
+                "f1": 0.24941303955210403,
+                "precision": 0.18386366662228731,
+                "recall": 0.3875947235475723,
+                "accuracy": 0.8783977528747403,
+                "confusion_matrix": [
+                  [
+                    58661,
+                    6130
+                  ],
+                  [
+                    2182,
+                    1381
+                  ]
+                ]
+              },
+              "brier_score": 0.19193586019781475,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.19883341281778494,
+                "precision": 0.11436529372045914,
+                "recall": 0.7605950042099354,
+                "accuracy": 0.6805015068613395,
+                "confusion_matrix": [
+                  [
+                    43805,
+                    20986
+                  ],
+                  [
+                    853,
+                    2710
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.052125698569213216,
+              "pr_auc": 0.17184152140196904,
+              "roc_auc": 0.7946085982037547,
+              "at_selected_threshold": {
+                "threshold": 0.7279118735046722,
+                "f1": 0.2572106608251187,
+                "precision": 0.19058568916542676,
+                "recall": 0.395453269716531,
+                "accuracy": 0.8809433244579689,
+                "confusion_matrix": [
+                  [
+                    58807,
+                    5984
+                  ],
+                  [
+                    2154,
+                    1409
+                  ]
+                ]
+              },
+              "brier_score": 0.19087024187538568,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.20295718699426218,
+                "precision": 0.11678306878306878,
+                "recall": 0.7743474600056133,
+                "accuracy": 0.6829739298358545,
+                "confusion_matrix": [
+                  [
+                    43925,
+                    20866
+                  ],
+                  [
+                    804,
+                    2759
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7279118735046722,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.16450546238658473
+          }
+        }
+      },
+      "validation_tied_models": [
+        "xgboost"
+      ]
+    }
+  ]
+}

@@ -108,3 +108,10 @@ Test file:
 - This is baseline model inference, not clinical decision support.
 - Class label text mapping is implemented for all supported datasets.
 - CSV inference is supported by CLI, but repository sample inputs are currently JSON files.
+
+## BRFSS 2024 Tasks
+Inference is also available for `brfss_diabetes`, `brfss_heart`, and `brfss_kidney`. Each task loads its own saved pipeline and schema from `models/<dataset>/` and expects the prepared predictors documented in `SPEC.md` (15 for the current access-augmented serving models).
+
+BRFSS serving loads the selected calibrated `selected_pipeline.joblib`, chosen using unweighted validation PR-AUC after comparing logistic, 12-feature HistGradientBoosting, and a 15-feature access-augmented tree. `PERSDOC3`, `MEDCOST1`, and `CHECKUP1` measure care access/use and can proxy prior diagnosis. Logistic and uncalibrated tree baseline artifacts remain available. The selected validation-F1 threshold is loaded from `train_config.json` and applied to predicted probabilities.
+
+BRFSS responses describe self-reported prior diagnoses. Model probabilities and predicted labels must not be interpreted as clinical diagnoses. Unweighted models are selected for prediction; a survey-weighted fit is retained as a sensitivity comparison using `_LLCPWT`, without full complex-design variance estimation.

@@ -1,0 +1,433 @@
+{
+  "source": {
+    "dataset": "CDC BRFSS 2024 annual respondent file",
+    "source_url": "https://www.cdc.gov/brfss/annual_data/annual_2024.html",
+    "derived_file": "hesscl/quackrfss BRFSS_2024.parquet",
+    "derived_file_url": "https://huggingface.co/datasets/hesscl/quackrfss/resolve/4bfe403a04fea665db5b8495194d0f82471753dc/data/BRFSS_2024.parquet",
+    "derived_file_revision": "4bfe403a04fea665db5b8495194d0f82471753dc",
+    "derived_file_sha256": "652a7cd3e9658cf7f4a88cf8bca6a77f12285dc15dcb3ff625ddde418b3c04d6"
+  },
+  "raw_rows": 457670,
+  "raw_columns_loaded": 19,
+  "features": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5",
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE"
+  ],
+  "numeric_features": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5"
+  ],
+  "categorical_features": [
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE"
+  ],
+  "feature_missing_counts": {
+    "_AGE80": 0,
+    "PHYSHLTH": 11067,
+    "MENTHLTH": 8156,
+    "_BMI5": 43037,
+    "GENHLTH": 1310,
+    "EXERANY2": 1315,
+    "_SMOKER3": 32022,
+    "SEXVAR": 0,
+    "EDUCA": 2363,
+    "INCOME3": 87423,
+    "EMPLOY1": 8402,
+    "_RACE": 9103
+  },
+  "feature_missing_percent": {
+    "_AGE80": 0.0,
+    "PHYSHLTH": 2.4181,
+    "MENTHLTH": 1.7821,
+    "_BMI5": 9.4035,
+    "GENHLTH": 0.2862,
+    "EXERANY2": 0.2873,
+    "_SMOKER3": 6.9967,
+    "SEXVAR": 0.0,
+    "EDUCA": 0.5163,
+    "INCOME3": 19.1018,
+    "EMPLOY1": 1.8358,
+    "_RACE": 1.989
+  },
+  "numeric_describe": {
+    "count": {
+      "_AGE80": 457670.0,
+      "PHYSHLTH": 446603.0,
+      "MENTHLTH": 449514.0,
+      "_BMI5": 414633.0
+    },
+    "mean": {
+      "_AGE80": 55.085,
+      "PHYSHLTH": 4.608,
+      "MENTHLTH": 4.415,
+      "_BMI5": 28.557
+    },
+    "std": {
+      "_AGE80": 18.128,
+      "PHYSHLTH": 8.93,
+      "MENTHLTH": 8.36,
+      "_BMI5": 6.586
+    },
+    "min": {
+      "_AGE80": 18.0,
+      "PHYSHLTH": 0.0,
+      "MENTHLTH": 0.0,
+      "_BMI5": 12.0
+    },
+    "25%": {
+      "_AGE80": 40.0,
+      "PHYSHLTH": 0.0,
+      "MENTHLTH": 0.0,
+      "_BMI5": 24.14
+    },
+    "50%": {
+      "_AGE80": 58.0,
+      "PHYSHLTH": 0.0,
+      "MENTHLTH": 0.0,
+      "_BMI5": 27.44
+    },
+    "75%": {
+      "_AGE80": 71.0,
+      "PHYSHLTH": 4.0,
+      "MENTHLTH": 5.0,
+      "_BMI5": 31.75
+    },
+    "max": {
+      "_AGE80": 80.0,
+      "PHYSHLTH": 30.0,
+      "MENTHLTH": 30.0,
+      "_BMI5": 99.84
+    }
+  },
+  "categorical_distributions": {
+    "GENHLTH": {
+      "missing": 1310,
+      "counts": {
+        "1.0": 64217,
+        "2.0": 145791,
+        "3.0": 156229,
+        "4.0": 67919,
+        "5.0": 22204
+      }
+    },
+    "EXERANY2": {
+      "missing": 1315,
+      "counts": {
+        "1.0": 350061,
+        "2.0": 106294
+      }
+    },
+    "_SMOKER3": {
+      "missing": 32022,
+      "counts": {
+        "1.0": 33118,
+        "2.0": 13976,
+        "3.0": 119598,
+        "4.0": 258956
+      }
+    },
+    "SEXVAR": {
+      "missing": 0,
+      "counts": {
+        "1.0": 217487,
+        "2.0": 240183
+      }
+    },
+    "EDUCA": {
+      "missing": 2363,
+      "counts": {
+        "1.0": 723,
+        "2.0": 9226,
+        "3.0": 17200,
+        "4.0": 115877,
+        "5.0": 120732,
+        "6.0": 191549
+      }
+    },
+    "INCOME3": {
+      "missing": 87423,
+      "counts": {
+        "1.0": 10258,
+        "2.0": 10542,
+        "3.0": 13662,
+        "4.0": 19841,
+        "5.0": 41702,
+        "6.0": 49686,
+        "7.0": 60709,
+        "8.0": 51700,
+        "9.0": 55778,
+        "10.0": 26675,
+        "11.0": 29694
+      }
+    },
+    "EMPLOY1": {
+      "missing": 8402,
+      "counts": {
+        "1.0": 186378,
+        "2.0": 39146,
+        "3.0": 8953,
+        "4.0": 10812,
+        "5.0": 17832,
+        "6.0": 11473,
+        "7.0": 146916,
+        "8.0": 27758
+      }
+    },
+    "_RACE": {
+      "missing": 9103,
+      "counts": {
+        "1.0": 329346,
+        "2.0": 35172,
+        "3.0": 6460,
+        "4.0": 12646,
+        "5.0": 2074,
+        "6.0": 3737,
+        "7.0": 10486,
+        "8.0": 48646
+      }
+    }
+  },
+  "numeric_by_target": {
+    "brfss_diabetes": {
+      "no": {
+        "_AGE80": {
+          "count": 376125,
+          "mean": 53.321144104003906,
+          "median": 55.0
+        },
+        "PHYSHLTH": {
+          "count": 368080,
+          "mean": 3.958843231201172,
+          "median": 0.0
+        },
+        "MENTHLTH": {
+          "count": 369872,
+          "mean": 4.2564697265625,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 340443,
+          "mean": 27.949874877929688,
+          "median": 26.959999084472656
+        }
+      },
+      "yes": {
+        "_AGE80": {
+          "count": 65809,
+          "mean": 64.69445037841797,
+          "median": 67.0
+        },
+        "PHYSHLTH": {
+          "count": 63454,
+          "mean": 7.995162010192871,
+          "median": 2.0
+        },
+        "MENTHLTH": {
+          "count": 64387,
+          "mean": 5.005622386932373,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 60157,
+          "mean": 31.476194381713867,
+          "median": 30.34000015258789
+        }
+      }
+    },
+    "brfss_heart": {
+      "no": {
+        "_AGE80": {
+          "count": 410126,
+          "mean": 53.64371109008789,
+          "median": 56.0
+        },
+        "PHYSHLTH": {
+          "count": 401189,
+          "mean": 4.0737433433532715,
+          "median": 0.0
+        },
+        "MENTHLTH": {
+          "count": 403347,
+          "mean": 4.3100905418396,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 370851,
+          "mean": 28.473522186279297,
+          "median": 27.40999984741211
+        }
+      },
+      "yes": {
+        "_AGE80": {
+          "count": 42338,
+          "mean": 68.29972839355469,
+          "median": 71.0
+        },
+        "PHYSHLTH": {
+          "count": 40729,
+          "mean": 9.40902042388916,
+          "median": 2.0
+        },
+        "MENTHLTH": {
+          "count": 41360,
+          "mean": 5.243544578552246,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 39430,
+          "mean": 29.28614616394043,
+          "median": 28.25
+        }
+      }
+    },
+    "brfss_kidney": {
+      "no": {
+        "_AGE80": {
+          "count": 431939,
+          "mean": 54.42129135131836,
+          "median": 57.0
+        },
+        "PHYSHLTH": {
+          "count": 421994,
+          "mean": 4.290241241455078,
+          "median": 0.0
+        },
+        "MENTHLTH": {
+          "count": 424505,
+          "mean": 4.335140705108643,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 391272,
+          "mean": 28.48123550415039,
+          "median": 27.40999984741211
+        }
+      },
+      "yes": {
+        "_AGE80": {
+          "count": 23752,
+          "mean": 66.70133209228516,
+          "median": 70.0
+        },
+        "PHYSHLTH": {
+          "count": 22848,
+          "mean": 10.142200469970703,
+          "median": 3.0
+        },
+        "MENTHLTH": {
+          "count": 23232,
+          "mean": 5.70467472076416,
+          "median": 0.0
+        },
+        "_BMI5": {
+          "count": 21758,
+          "mean": 29.85159683227539,
+          "median": 28.700000762939453
+        }
+      }
+    }
+  },
+  "numeric_feature_correlation": {
+    "_AGE80": {
+      "_AGE80": 1.0,
+      "PHYSHLTH": 0.1,
+      "MENTHLTH": -0.174,
+      "_BMI5": -0.017
+    },
+    "PHYSHLTH": {
+      "_AGE80": 0.1,
+      "PHYSHLTH": 1.0,
+      "MENTHLTH": 0.333,
+      "_BMI5": 0.106
+    },
+    "MENTHLTH": {
+      "_AGE80": -0.174,
+      "PHYSHLTH": 0.333,
+      "MENTHLTH": 1.0,
+      "_BMI5": 0.078
+    },
+    "_BMI5": {
+      "_AGE80": -0.017,
+      "PHYSHLTH": 0.106,
+      "MENTHLTH": 0.078,
+      "_BMI5": 1.0
+    }
+  },
+  "targets": {
+    "brfss_diabetes": {
+      "target_source": "DIABETE4",
+      "positive_label": "self-reported diabetes",
+      "source_code_counts": {
+        "1.0": 65809,
+        "2.0": 3395,
+        "3.0": 376125,
+        "4.0": 11307,
+        "7.0": 798,
+        "9.0": 232,
+        "nan": 4
+      },
+      "eligible_rows": 441934,
+      "excluded_rows": 15736,
+      "class_counts": {
+        "0": 376125,
+        "1": 65809
+      },
+      "positive_prevalence_unweighted": 0.1489113759068096,
+      "positive_prevalence_weighted": 0.12980702806476063
+    },
+    "brfss_heart": {
+      "target_source": "_MICHD",
+      "positive_label": "self-reported MI or coronary heart disease",
+      "source_code_counts": {
+        "1.0": 42338,
+        "2.0": 410126,
+        "nan": 5206
+      },
+      "eligible_rows": 452464,
+      "excluded_rows": 5206,
+      "class_counts": {
+        "0": 410126,
+        "1": 42338
+      },
+      "positive_prevalence_unweighted": 0.09357208529297359,
+      "positive_prevalence_weighted": 0.06801068061093542
+    },
+    "brfss_kidney": {
+      "target_source": "CHCKDNY2",
+      "positive_label": "self-reported kidney disease",
+      "source_code_counts": {
+        "1.0": 23752,
+        "2.0": 431939,
+        "7.0": 1715,
+        "9.0": 258,
+        "nan": 6
+      },
+      "eligible_rows": 455691,
+      "excluded_rows": 1979,
+      "class_counts": {
+        "0": 431939,
+        "1": 23752
+      },
+      "positive_prevalence_unweighted": 0.05212303951581225,
+      "positive_prevalence_weighted": 0.04125247056885578
+    }
+  }
+}

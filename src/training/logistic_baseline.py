@@ -1,3 +1,4 @@
+import hashlib
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -13,22 +14,45 @@ from sklearn.metrics import (
     confusion_matrix,
     f1_score,
     precision_score,
+    precision_recall_curve,
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.model_selection import (
+    GridSearchCV,
+    GroupShuffleSplit,
+    StratifiedGroupKFold,
+    train_test_split,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.training.config import DATASET_CONFIGS, get_input_path
+from src.training.config import (
+    BRFSS_CATEGORICAL_FEATURES,
+    BRFSS_DATASET_NAMES,
+    DATASET_CATEGORICAL_FEATURES,
+    DATASET_CONFIGS,
+    get_input_path,
+)
 
 
 DATASET_FORCED_DROP_COLUMNS: dict[str, dict[str, str]] = {
     "kidney": {
         "affected": "target leakage: perfect inverse proxy for class",
-    }
+    },
+    "uci_parkinsons": {
+        "subject_id": "subject identifier; recordings from one subject must stay in one split",
+    },
+    "nhanes_anemia": {
+        "LBXHGB": "measurement used to derive the anemia target",
+        "_SURVEY_WEIGHT": "survey weight; retained for analysis, not a predictive feature",
+    },
 }
+for dataset_name in BRFSS_DATASET_NAMES:
+    DATASET_FORCED_DROP_COLUMNS[dataset_name] = {
+        "_LLCPWT": "survey weight; retained for analysis, not a predictive feature",
+    }
 
 LEAKAGE_WARNING_THRESHOLD = 0.90
 LEAKAGE_HARD_FAIL_THRESHOLD = 0.995
@@ -252,35 +276,19 @@ def _resolve_heart_feature_types(feature_columns: list[str]) -> tuple[list[str],
 def _build_pipeline(dataset_name: str, feature_columns: list[str], max_iter: int) -> Pipeline:
     if dataset_name == "heart":
         numeric_cols, categorical_cols = _resolve_heart_feature_types(feature_columns)
-
-        preprocessor = ColumnTransformer(
-            transformers=[
-                (
-                    "num",
-                    Pipeline(
-                        steps=[
-                            ("imputer", SimpleImputer(strategy="median")),
-                            ("scaler", StandardScaler()),
-                        ]
-                    ),
-                    numeric_cols,
-                ),
-                (
-                    "cat",
-                    Pipeline(
-                        steps=[
-                            ("imputer", SimpleImputer(strategy="most_frequent")),
-                            ("encoder", OneHotEncoder(handle_unknown="ignore")),
-                        ]
-                    ),
-                    categorical_cols,
-                ),
-            ]
+    elif dataset_name in BRFSS_DATASET_NAMES or dataset_name in DATASET_CATEGORICAL_FEATURES:
+        categorical_features = set(
+            BRFSS_CATEGORICAL_FEATURES
+            if dataset_name in BRFSS_DATASET_NAMES
+            else DATASET_CATEGORICAL_FEATURES[dataset_name]
         )
-
+        categorical_cols = [column for column in feature_columns if column in categorical_features]
+        numeric_cols = [column for column in feature_columns if column not in categorical_features]
+    else:
         return Pipeline(
             steps=[
-                ("preprocessor", preprocessor),
+                ("imputer", SimpleImputer(strategy="median")),
+                ("scaler", StandardScaler()),
                 (
                     "model",
                     LogisticRegression(
@@ -291,6 +299,145 @@ def _build_pipeline(dataset_name: str, feature_columns: list[str], max_iter: int
                 ),
             ]
         )
+
+    preprocessor = ColumnTransformer(
+        transformers=[
+            (
+                "num",
+                Pipeline(
+                    steps=[
+                        ("imputer", SimpleImputer(strategy="median")),
+                        ("scaler", StandardScaler()),
+                    ]
+                ),
+                numeric_cols,
+            ),
+            (
+                "cat",
+                Pipeline(
+                    steps=[
+                        ("imputer", SimpleImputer(strategy="most_frequent")),
+                        ("encoder", OneHotEncoder(handle_unknown="ignore")),
+                    ]
+                ),
+                categorical_cols,
+            ),
+        ]
+    )
+
+    return Pipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            (
+                "model",
+                LogisticRegression(
+                    max_iter=max_iter,
+                    class_weight="balanced",
+                    solver="lbfgs",
+                ),
+            ),
+        ]
+    )
+
+
+def _choose_group_holdout(
+    X: pd.DataFrame,
+    y: pd.Series,
+    groups: pd.Series,
+    train_fraction: float,
+    random_state: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    if groups.isna().any():
+        raise ValueError("Group-aware splitting requires a non-missing group identifier for every row.")
+
+    expected_distribution = y.value_counts(normalize=True).sort_index()
+    splitter = GroupShuffleSplit(
+        n_splits=256,
+        train_size=train_fraction,
+        random_state=random_state,
+    )
+    best_indices: tuple[np.ndarray, np.ndarray] | None = None
+    best_score = float("inf")
+    class_labels = expected_distribution.index
+
+    for train_indices, holdout_indices in splitter.split(X, y, groups):
+        train_target = y.iloc[train_indices]
+        holdout_target = y.iloc[holdout_indices]
+        if not train_target.isin(class_labels).all() or not holdout_target.isin(class_labels).all():
+            continue
+        if train_target.nunique() != len(class_labels) or holdout_target.nunique() != len(class_labels):
+            continue
+
+        train_distribution = train_target.value_counts(normalize=True).reindex(class_labels, fill_value=0)
+        holdout_distribution = holdout_target.value_counts(normalize=True).reindex(class_labels, fill_value=0)
+        size_error = abs(len(train_indices) / len(X) - train_fraction)
+        distribution_error = float(
+            (train_distribution - expected_distribution).abs().sum()
+            + (holdout_distribution - expected_distribution).abs().sum()
+        )
+        score = size_error + distribution_error
+        if score < best_score:
+            best_score = score
+            best_indices = (train_indices, holdout_indices)
+
+    if best_indices is None:
+        raise ValueError(
+            "Could not form group-disjoint train/holdout partitions containing every target class. "
+            "The dataset may have too few positive or negative subject groups."
+        )
+    return best_indices
+
+
+def _split_train_validation_test(
+    X: pd.DataFrame,
+    y: pd.Series,
+    settings: TrainingSettings,
+    groups: pd.Series | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, pd.Series]:
+    if groups is None:
+        X_train, X_temp, y_train, y_temp = train_test_split(
+            X,
+            y,
+            train_size=settings.train_ratio,
+            stratify=y,
+            random_state=settings.random_state,
+        )
+        relative_val_ratio = settings.val_ratio / (settings.val_ratio + settings.test_ratio)
+        X_val, X_test, y_val, y_test = train_test_split(
+            X_temp,
+            y_temp,
+            train_size=relative_val_ratio,
+            stratify=y_temp,
+            random_state=settings.random_state,
+        )
+        return X_train, X_val, X_test, y_train, y_val, y_test
+
+    train_indices, remaining_indices = _choose_group_holdout(
+        X,
+        y,
+        groups,
+        train_fraction=settings.train_ratio,
+        random_state=settings.random_state,
+    )
+    X_train, y_train = X.iloc[train_indices], y.iloc[train_indices]
+    X_remaining, y_remaining = X.iloc[remaining_indices], y.iloc[remaining_indices]
+    groups_remaining = groups.iloc[remaining_indices]
+    validation_fraction = settings.val_ratio / (settings.val_ratio + settings.test_ratio)
+    validation_indices, test_indices = _choose_group_holdout(
+        X_remaining,
+        y_remaining,
+        groups_remaining,
+        train_fraction=validation_fraction,
+        random_state=settings.random_state + 1,
+    )
+    return (
+        X_train,
+        X_remaining.iloc[validation_indices],
+        X_remaining.iloc[test_indices],
+        y_train,
+        y_remaining.iloc[validation_indices],
+        y_remaining.iloc[test_indices],
+    )
 
     return Pipeline(
         steps=[
@@ -315,9 +462,18 @@ def _fit_model(
     max_iter: int,
     c_grid: tuple[float, ...],
     cv_max_folds: int,
+    groups: pd.Series | None = None,
+    random_state: int = 42,
 ) -> GridSearchCV:
     scoring = "f1" if y_train.nunique() == 2 else "f1_macro"
-    cv_folds = _get_cv_folds(y_train, cv_max_folds)
+    if groups is None:
+        cv: int | StratifiedGroupKFold = _get_cv_folds(y_train, cv_max_folds)
+    else:
+        group_counts = pd.DataFrame({"target": y_train, "group": groups}).groupby("target")["group"].nunique()
+        cv_folds = min(cv_max_folds, int(group_counts.min()))
+        if cv_folds < 2:
+            raise ValueError("Not enough distinct groups per target class for grouped cross-validation.")
+        cv = StratifiedGroupKFold(n_splits=cv_folds, shuffle=True, random_state=random_state)
 
     search = GridSearchCV(
         estimator=_build_pipeline(
@@ -327,11 +483,14 @@ def _fit_model(
         ),
         param_grid={"model__C": list(c_grid)},
         scoring=scoring,
-        cv=cv_folds,
+        cv=cv,
         n_jobs=-1,
         refit=True,
     )
-    search.fit(X_train, y_train)
+    if groups is None:
+        search.fit(X_train, y_train)
+    else:
+        search.fit(X_train, y_train, groups=groups)
     return search
 
 
@@ -392,8 +551,55 @@ def _evaluate_split(
     return metrics
 
 
+def _binary_metrics_at_threshold(
+    y_true: pd.Series,
+    probabilities: np.ndarray,
+    threshold: float,
+) -> dict[str, Any]:
+    predictions = (probabilities >= threshold).astype(int)
+    return {
+        "threshold": float(threshold),
+        "f1": float(f1_score(y_true, predictions, zero_division=0)),
+        "precision": float(precision_score(y_true, predictions, zero_division=0)),
+        "recall": float(recall_score(y_true, predictions, zero_division=0)),
+        "confusion_matrix": confusion_matrix(y_true, predictions).tolist(),
+    }
+
+
+def _select_brfss_thresholds(y_validation: pd.Series, validation_probabilities: np.ndarray) -> dict[str, Any]:
+    precision, recall, thresholds = precision_recall_curve(y_validation, validation_probabilities)
+    if thresholds.size == 0:
+        raise ValueError("Cannot select BRFSS decision thresholds from an empty validation set.")
+
+    f1_by_threshold = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
+    best_f1 = float(np.nanmax(f1_by_threshold))
+    best_f1_indices = np.flatnonzero(np.isclose(f1_by_threshold, best_f1))
+    f1_index = int(best_f1_indices[-1])
+
+    recall_floor = 0.50
+    precision_candidate_indices = np.flatnonzero(recall[:-1] >= recall_floor)
+    precision_index = int(precision_candidate_indices[-1]) if precision_candidate_indices.size else f1_index
+
+    return {
+        "selected": {
+            "threshold": float(thresholds[f1_index]),
+            "selection_rule": "maximize validation F1; choose the highest threshold among ties",
+        },
+        "precision_oriented_candidate": {
+            "threshold": float(thresholds[precision_index]),
+            "validation_recall_floor": recall_floor,
+            "selection_rule": "maximize precision subject to validation recall >= 0.50",
+        },
+    }
+
+
 def _save_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def _index_sha256(index: pd.Index) -> str:
+    values = np.asarray(index, dtype=np.int64)
+    return hashlib.sha256(values.tobytes()).hexdigest()
 
 
 def train_one_dataset(
@@ -406,7 +612,8 @@ def train_one_dataset(
         raise KeyError(f"Unsupported dataset: {dataset_name}")
 
     config = DATASET_CONFIGS[dataset_name]
-    frame = _load_dataset_frame(get_input_path(data_dir, dataset_name))
+    input_path = get_input_path(data_dir, dataset_name)
+    frame = _load_dataset_frame(input_path)
     X_all, y_all, dropped_columns, dropped_column_reasons = _build_features_and_target(
         frame,
         config.target_column,
@@ -423,21 +630,17 @@ def train_one_dataset(
 
     task_type = _get_task_type(y_all)
 
-    X_train, X_temp, y_train, y_temp = train_test_split(
+    group_column = DATASET_CONFIGS[dataset_name].group_column
+    groups = None
+    if group_column:
+        if group_column not in frame.columns:
+            raise KeyError(f"Configured split group column '{group_column}' is missing from dataset.")
+        groups = frame.loc[y_all.index, group_column]
+    X_train, X_val, X_test, y_train, y_val, y_test = _split_train_validation_test(
         X_all,
         y_all,
-        train_size=settings.train_ratio,
-        stratify=y_all,
-        random_state=settings.random_state,
-    )
-
-    relative_val_ratio = settings.val_ratio / (settings.val_ratio + settings.test_ratio)
-    X_val, X_test, y_val, y_test = train_test_split(
-        X_temp,
-        y_temp,
-        train_size=relative_val_ratio,
-        stratify=y_temp,
-        random_state=settings.random_state,
+        settings,
+        groups=groups,
     )
 
     search = _fit_model(
@@ -447,18 +650,44 @@ def train_one_dataset(
         max_iter=settings.max_iter,
         c_grid=settings.c_grid,
         cv_max_folds=settings.cv_max_folds,
+        groups=groups.loc[X_train.index] if groups is not None else None,
+        random_state=settings.random_state,
     )
 
     best_pipeline: Pipeline = search.best_estimator_
 
+    validation_metrics = _evaluate_split(best_pipeline, X_val, y_val, task_type)
+    test_metrics = _evaluate_split(best_pipeline, X_test, y_test, task_type)
+
     metrics = {
         "task_type": task_type,
         "best_params": search.best_params_,
-        "validation": _evaluate_split(best_pipeline, X_val, y_val, task_type),
-        "test": _evaluate_split(best_pipeline, X_test, y_test, task_type),
+        "validation": validation_metrics,
+        "test": test_metrics,
         "dataset_rows": int(len(frame)),
         "rows_used": int(len(X_all)),
     }
+
+    threshold_config: dict[str, Any] | None = None
+    if dataset_name in BRFSS_DATASET_NAMES:
+        validation_probabilities = best_pipeline.predict_proba(X_val)[:, 1]
+        test_probabilities = best_pipeline.predict_proba(X_test)[:, 1]
+        threshold_config = _select_brfss_thresholds(y_val, validation_probabilities)
+        selected_threshold = threshold_config["selected"]["threshold"]
+        precision_threshold = threshold_config["precision_oriented_candidate"]["threshold"]
+        metrics["threshold_analysis"] = {
+            "default_threshold": 0.5,
+            "selected": {
+                **threshold_config["selected"],
+                "validation": _binary_metrics_at_threshold(y_val, validation_probabilities, selected_threshold),
+                "test": _binary_metrics_at_threshold(y_test, test_probabilities, selected_threshold),
+            },
+            "precision_oriented_candidate": {
+                **threshold_config["precision_oriented_candidate"],
+                "validation": _binary_metrics_at_threshold(y_val, validation_probabilities, precision_threshold),
+                "test": _binary_metrics_at_threshold(y_test, test_probabilities, precision_threshold),
+            },
+        }
 
     output_dir = models_dir / dataset_name
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -473,6 +702,8 @@ def train_one_dataset(
     joblib.dump(best_pipeline, artifacts.model_path)
 
     _save_json(artifacts.metrics_path, metrics)
+    if dataset_name in BRFSS_DATASET_NAMES:
+        _save_json(output_dir / "logistic_baseline_metrics.json", metrics)
     _save_json(
         artifacts.schema_path,
         {
@@ -487,12 +718,26 @@ def train_one_dataset(
         {
             "dataset": dataset_name,
             "input_file": config.input_file,
+            "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
             "settings": {
                 **asdict(settings),
                 "c_grid": list(settings.c_grid),
             },
             "class_distribution": y_all.value_counts().to_dict(),
+            "split_index_sha256": {
+                "train": _index_sha256(X_train.index),
+                "validation": _index_sha256(X_val.index),
+                "test": _index_sha256(X_test.index),
+            },
+            "split_strategy": "group-disjoint" if group_column else "stratified-row-wise",
+            "group_column": group_column,
+            "split_class_counts": {
+                "train": {str(label): int(count) for label, count in y_train.value_counts().sort_index().items()},
+                "validation": {str(label): int(count) for label, count in y_val.value_counts().sort_index().items()},
+                "test": {str(label): int(count) for label, count in y_test.value_counts().sort_index().items()},
+            },
             "target_leakage_guard": guard_findings,
+            "decision_thresholds": threshold_config,
         },
     )
 

@@ -1,0 +1,124 @@
+{
+  "dataset": "brfss_diabetes",
+  "input_file": "brfss_diabetes.csv",
+  "input_sha256": "8f1eff87c7d48baa70046451e2109af79aecf298642ffc4c0cb995c997b5e247",
+  "settings": {
+    "random_state": 42,
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "max_iter": 2000,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "cv_max_folds": 5
+  },
+  "class_distribution": {
+    "0": 376125,
+    "1": 65809
+  },
+  "split_index_sha256": {
+    "train": "17a610296c79a7bac449df6a51331b2c90adcb136ed8a607c7955c5db485716b",
+    "validation": "b0c2567829c3b5dcee4dff52c9ef810af2a323741247204959bb675ab2e6042b",
+    "test": "d709f51555ca7b99e700ab9094b590e5ce225668977d3643aff84e8dd474003a"
+  },
+  "split_class_counts": {
+    "train": {
+      "0": 263287,
+      "1": 46066
+    },
+    "validation": {
+      "0": 56419,
+      "1": 9871
+    },
+    "test": {
+      "0": 56419,
+      "1": 9872
+    }
+  },
+  "target_leakage_guard": {
+    "enabled": true,
+    "note": "Guard runs after feature selection and before split/model fitting.",
+    "thresholds": {
+      "warning": {
+        "equality_match_rate": 0.9,
+        "inverse_match_rate": 0.9
+      },
+      "hard_fail": {
+        "equality_match_rate": 0.995,
+        "inverse_match_rate": 0.995
+      }
+    },
+    "checked_feature_count": 11,
+    "checked_feature_names": [
+      "EDUCA",
+      "EMPLOY1",
+      "EXERANY2",
+      "GENHLTH",
+      "INCOME3",
+      "MENTHLTH",
+      "PHYSHLTH",
+      "SEXVAR",
+      "_AGE80",
+      "_BMI5",
+      "_RACE",
+      "_SMOKER3"
+    ],
+    "warning_flagged_features": [],
+    "hard_failures": [],
+    "skipped_feature_count": 1,
+    "skipped_features": [
+      {
+        "feature": "_BMI5",
+        "reason": "non_integer_like_values"
+      }
+    ]
+  },
+  "decision_thresholds": {
+    "selected": {
+      "threshold": 0.23353865235848908,
+      "selection_rule": "maximize validation F1; choose the highest threshold among ties"
+    },
+    "precision_oriented_candidate": {
+      "threshold": 0.2979092610966534,
+      "validation_recall_floor": 0.5,
+      "selection_rule": "maximize precision subject to validation recall >= 0.50"
+    }
+  },
+  "selected_model": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+  "model_selection_metric": "validation PR-AUC",
+  "serving_pipeline_file": "selected_pipeline.joblib",
+  "calibration": {
+    "method": "sigmoid",
+    "cross_validation_folds": 3,
+    "fit_partition": "training only",
+    "training_seconds": 54.511,
+    "uncalibrated_validation_brier": 0.18337146904036009,
+    "calibrated_validation_brier": 0.10439555718426953,
+    "uncalibrated_test_brier": 0.18486373337589068,
+    "calibrated_test_brier": 0.10512068357161997,
+    "promoted": true
+  },
+  "selected_features": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5",
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE",
+    "PERSDOC3",
+    "MEDCOST1",
+    "CHECKUP1"
+  ],
+  "selected_feature_group": "healthcare_access_and_checkup_recency"
+}

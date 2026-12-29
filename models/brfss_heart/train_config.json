@@ -1,0 +1,124 @@
+{
+  "dataset": "brfss_heart",
+  "input_file": "brfss_heart.csv",
+  "input_sha256": "ba3636c1973381d12e115cfb3dcff834023883cf3c73190a3cab330f56dd1133",
+  "settings": {
+    "random_state": 42,
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "max_iter": 2000,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "cv_max_folds": 5
+  },
+  "class_distribution": {
+    "0": 410126,
+    "1": 42338
+  },
+  "split_index_sha256": {
+    "train": "d0092ad2dd2fe4bc36108111c4675ed9bb7b0c432b81b7abfdda0577fdd3fb5a",
+    "validation": "3f44660c8aef01625d742444fc89d781c7e46190e07eb5daca0914c00c554f6a",
+    "test": "56c9f29686ad197094d32d1d7183b0c3ad2c19623739f0785d93fb5e99ead853"
+  },
+  "split_class_counts": {
+    "train": {
+      "0": 287087,
+      "1": 29637
+    },
+    "validation": {
+      "0": 61519,
+      "1": 6351
+    },
+    "test": {
+      "0": 61520,
+      "1": 6350
+    }
+  },
+  "target_leakage_guard": {
+    "enabled": true,
+    "note": "Guard runs after feature selection and before split/model fitting.",
+    "thresholds": {
+      "warning": {
+        "equality_match_rate": 0.9,
+        "inverse_match_rate": 0.9
+      },
+      "hard_fail": {
+        "equality_match_rate": 0.995,
+        "inverse_match_rate": 0.995
+      }
+    },
+    "checked_feature_count": 11,
+    "checked_feature_names": [
+      "EDUCA",
+      "EMPLOY1",
+      "EXERANY2",
+      "GENHLTH",
+      "INCOME3",
+      "MENTHLTH",
+      "PHYSHLTH",
+      "SEXVAR",
+      "_AGE80",
+      "_BMI5",
+      "_RACE",
+      "_SMOKER3"
+    ],
+    "warning_flagged_features": [],
+    "hard_failures": [],
+    "skipped_feature_count": 1,
+    "skipped_features": [
+      {
+        "feature": "_BMI5",
+        "reason": "non_integer_like_values"
+      }
+    ]
+  },
+  "decision_thresholds": {
+    "selected": {
+      "threshold": 0.19664839566370437,
+      "selection_rule": "maximize validation F1; choose the highest threshold among ties"
+    },
+    "precision_oriented_candidate": {
+      "threshold": 0.21499565622317035,
+      "validation_recall_floor": 0.5,
+      "selection_rule": "maximize precision subject to validation recall >= 0.50"
+    }
+  },
+  "selected_model": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+  "model_selection_metric": "validation PR-AUC",
+  "serving_pipeline_file": "selected_pipeline.joblib",
+  "calibration": {
+    "method": "sigmoid",
+    "cross_validation_folds": 3,
+    "fit_partition": "training only",
+    "training_seconds": 18.629,
+    "uncalibrated_validation_brier": 0.17590635267084706,
+    "calibrated_validation_brier": 0.07246419229898984,
+    "uncalibrated_test_brier": 0.17481980847708795,
+    "calibrated_test_brier": 0.07194650535461715,
+    "promoted": true
+  },
+  "selected_features": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5",
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE",
+    "PERSDOC3",
+    "MEDCOST1",
+    "CHECKUP1"
+  ],
+  "selected_feature_group": "healthcare_access_and_checkup_recency"
+}

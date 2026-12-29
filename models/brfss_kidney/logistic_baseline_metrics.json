@@ -1,0 +1,118 @@
+{
+  "task_type": "binary",
+  "best_params": {
+    "model__C": 0.1
+  },
+  "validation": {
+    "f1": 0.2015105624353027,
+    "precision": 0.116696269982238,
+    "recall": 0.7375806904294134,
+    "confusion_matrix": [
+      [
+        44899,
+        19892
+      ],
+      [
+        935,
+        2628
+      ]
+    ],
+    "roc_auc": 0.7836460972313174,
+    "pr_auc": 0.1583801031645684
+  },
+  "test": {
+    "f1": 0.20637050097742343,
+    "precision": 0.11950634821983486,
+    "recall": 0.7555430816727476,
+    "confusion_matrix": [
+      [
+        44957,
+        19834
+      ],
+      [
+        871,
+        2692
+      ]
+    ],
+    "roc_auc": 0.7911953715916884,
+    "pr_auc": 0.16963088375262567
+  },
+  "dataset_rows": 455691,
+  "rows_used": 455691,
+  "threshold_analysis": {
+    "default_threshold": 0.5,
+    "selected": {
+      "threshold": 0.6937653312995545,
+      "selection_rule": "maximize validation F1; choose the highest threshold among ties",
+      "validation": {
+        "threshold": 0.6937653312995545,
+        "f1": 0.24602366214839771,
+        "precision": 0.17065217391304346,
+        "recall": 0.44063991018804377,
+        "confusion_matrix": [
+          [
+            57161,
+            7630
+          ],
+          [
+            1993,
+            1570
+          ]
+        ]
+      },
+      "test": {
+        "threshold": 0.6937653312995545,
+        "f1": 0.25079314720812185,
+        "precision": 0.1747927031509121,
+        "recall": 0.44372719618299183,
+        "confusion_matrix": [
+          [
+            57327,
+            7464
+          ],
+          [
+            1982,
+            1581
+          ]
+        ]
+      }
+    },
+    "precision_oriented_candidate": {
+      "threshold": 0.6640383393175541,
+      "validation_recall_floor": 0.5,
+      "selection_rule": "maximize precision subject to validation recall >= 0.50",
+      "validation": {
+        "threshold": 0.6640383393175541,
+        "f1": 0.24210311799470144,
+        "precision": 0.1597060405090518,
+        "recall": 0.5001403311815885,
+        "confusion_matrix": [
+          [
+            55415,
+            9376
+          ],
+          [
+            1781,
+            1782
+          ]
+        ]
+      },
+      "test": {
+        "threshold": 0.6640383393175541,
+        "f1": 0.2500514368013168,
+        "precision": 0.16545652568524233,
+        "recall": 0.5116474880718496,
+        "confusion_matrix": [
+          [
+            55596,
+            9195
+          ],
+          [
+            1740,
+            1823
+          ]
+        ]
+      }
+    }
+  }
+}

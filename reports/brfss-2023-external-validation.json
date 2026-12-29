@@ -1,0 +1,671 @@
+{
+  "evaluation": "historical cross-year transportability check; not prospective validation",
+  "training_year": 2024,
+  "external_year": 2023,
+  "thresholds_or_models_retuned_on_external_year": false,
+  "source_rows": 433323,
+  "source_sha256": "078d5ac7e5ae1c4b5c0e0960ded15192562a5ab983ff5c90b4d777c4309c5aa1",
+  "source_file": "data\\external\\brfss_2023.parquet",
+  "source_revision": "hesscl/quackrfss@4bfe403a04fea665db5b8495194d0f82471753dc",
+  "features": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5",
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE",
+    "PERSDOC3",
+    "MEDCOST1",
+    "CHECKUP1"
+  ],
+  "results": {
+    "brfss_diabetes": {
+      "target_source": "DIABETE4",
+      "eligible_rows": 418492,
+      "class_counts": {
+        "0": 358706,
+        "1": 59786
+      },
+      "model_family": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+      "model_file": "selected_pipeline.joblib",
+      "frozen_2024_threshold": 0.23353865235848908,
+      "threshold_selection_rule": "maximize validation F1; choose the highest threshold among ties",
+      "metrics": {
+        "unweighted": {
+          "roc_auc": 0.8180444485978046,
+          "pr_auc": 0.40683994806923146,
+          "brier_score": 0.10112059953096815,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.1952781112444978,
+            "precision": 0.5578242018131652,
+            "recall": 0.11835546783527916,
+            "confusion_matrix": [
+              [
+                353097,
+                5609
+              ],
+              [
+                52710,
+                7076
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.23353865235848908,
+            "f1": 0.45757236104700993,
+            "precision": 0.35655902326928285,
+            "recall": 0.6384437828254106,
+            "confusion_matrix": [
+              [
+                289825,
+                68881
+              ],
+              [
+                21616,
+                38170
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 41850,
+              "weight_sum": 41850.0,
+              "mean_predicted_probability": 0.005340895660832267,
+              "observed_positive_rate": 0.0036081242532855435
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.01252802569469387,
+              "observed_positive_rate": 0.009486487132309016
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.023890405302824897,
+              "observed_positive_rate": 0.021147458720638487
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.043297001149977796,
+              "observed_positive_rate": 0.04234270830844226
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.07371908727143342,
+              "observed_positive_rate": 0.07419532127410453
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.11590445650687681,
+              "observed_positive_rate": 0.11099428899137374
+            },
+            {
+              "records": 41849,
+              "weight_sum": 41849.0,
+              "mean_predicted_probability": 0.17066724265855615,
+              "observed_positive_rate": 0.16408994241200506
+            },
+            {
+              "records": 41850,
+              "weight_sum": 41850.0,
+              "mean_predicted_probability": 0.2389017263431079,
+              "observed_positive_rate": 0.22671445639187573
+            },
+            {
+              "records": 41848,
+              "weight_sum": 41848.0,
+              "mean_predicted_probability": 0.3282698690871162,
+              "observed_positive_rate": 0.313945708277576
+            },
+            {
+              "records": 41850,
+              "weight_sum": 41850.0,
+              "mean_predicted_probability": 0.47102558615718604,
+              "observed_positive_rate": 0.46207885304659496
+            }
+          ]
+        },
+        "survey_weighted": {
+          "roc_auc": 0.8404070218003383,
+          "pr_auc": 0.4169777443840473,
+          "brier_score": 0.08818719492699892,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.22988034216679232,
+            "precision": 0.5679545601679136,
+            "recall": 0.14410313642623784,
+            "confusion_matrix": [
+              [
+                210524954.63173485,
+                3353853.856424272
+              ],
+              [
+                26186430.371628314,
+                4408880.215546817
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.23353865235848908,
+            "f1": 0.46307759135890314,
+            "precision": 0.36573053121904125,
+            "recall": 0.6310433828220374,
+            "confusion_matrix": [
+              [
+                180395630.36476427,
+                33483178.123394847
+              ],
+              [
+                11288342.29575324,
+                19306968.29142189
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 41850,
+              "weight_sum": 34781722.551623106,
+              "mean_predicted_probability": 0.0053990706109469455,
+              "observed_positive_rate": 0.005196010645234237
+            },
+            {
+              "records": 41849,
+              "weight_sum": 33048831.427796096,
+              "mean_predicted_probability": 0.012447081581770825,
+              "observed_positive_rate": 0.009625436007421526
+            },
+            {
+              "records": 41849,
+              "weight_sum": 28944036.126167595,
+              "mean_predicted_probability": 0.02372366935312872,
+              "observed_positive_rate": 0.024861889201955277
+            },
+            {
+              "records": 41849,
+              "weight_sum": 25070969.872605205,
+              "mean_predicted_probability": 0.043061199682100156,
+              "observed_positive_rate": 0.046849055686211574
+            },
+            {
+              "records": 41849,
+              "weight_sum": 21818410.909110934,
+              "mean_predicted_probability": 0.07325140120540645,
+              "observed_positive_rate": 0.07607175224210604
+            },
+            {
+              "records": 41849,
+              "weight_sum": 20381739.538879514,
+              "mean_predicted_probability": 0.11564010004029421,
+              "observed_positive_rate": 0.11418937870143891
+            },
+            {
+              "records": 41849,
+              "weight_sum": 19185100.22838694,
+              "mean_predicted_probability": 0.1707309275462638,
+              "observed_positive_rate": 0.16339422337003814
+            },
+            {
+              "records": 41850,
+              "weight_sum": 19077824.68588893,
+              "mean_predicted_probability": 0.23908993684721386,
+              "observed_positive_rate": 0.22965665567426238
+            },
+            {
+              "records": 41848,
+              "weight_sum": 19490530.34653771,
+              "mean_predicted_probability": 0.3287371196462243,
+              "observed_positive_rate": 0.3130108264276419
+            },
+            {
+              "records": 41850,
+              "weight_sum": 22674953.388338238,
+              "mean_predicted_probability": 0.4769008396327835,
+              "observed_positive_rate": 0.46740322716576976
+            }
+          ]
+        },
+        "positive_prevalence_unweighted": 0.14286055647419785,
+        "positive_prevalence_survey_weighted": 0.12514744179422624
+      }
+    },
+    "brfss_heart": {
+      "target_source": "_MICHD",
+      "eligible_rows": 428738,
+      "class_counts": {
+        "0": 392427,
+        "1": 36311
+      },
+      "model_family": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+      "model_file": "selected_pipeline.joblib",
+      "frozen_2024_threshold": 0.19664839566370437,
+      "threshold_selection_rule": "maximize validation F1; choose the highest threshold among ties",
+      "metrics": {
+        "unweighted": {
+          "roc_auc": 0.8321205067140967,
+          "pr_auc": 0.3040180829239276,
+          "brier_score": 0.06679924416695701,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.04319278538090341,
+            "precision": 0.5080645161290323,
+            "recall": 0.022555148577566027,
+            "confusion_matrix": [
+              [
+                391634,
+                793
+              ],
+              [
+                35492,
+                819
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.19664839566370437,
+            "f1": 0.3746609193266694,
+            "precision": 0.28268823686091993,
+            "recall": 0.5553413566136983,
+            "confusion_matrix": [
+              [
+                341259,
+                51168
+              ],
+              [
+                16146,
+                20165
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.00351782294199129,
+              "observed_positive_rate": 0.003288706442132761
+            },
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.00678913143182764,
+              "observed_positive_rate": 0.0055744740402108505
+            },
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.011794224370490406,
+              "observed_positive_rate": 0.010239305873023278
+            },
+            {
+              "records": 42873,
+              "weight_sum": 42873.0,
+              "mean_predicted_probability": 0.01982427749776629,
+              "observed_positive_rate": 0.01721363095654608
+            },
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.032947241447057914,
+              "observed_positive_rate": 0.02817558427018706
+            },
+            {
+              "records": 42898,
+              "weight_sum": 42898.0,
+              "mean_predicted_probability": 0.05435536016134403,
+              "observed_positive_rate": 0.04948948668935615
+            },
+            {
+              "records": 42852,
+              "weight_sum": 42852.0,
+              "mean_predicted_probability": 0.08697830324445127,
+              "observed_positive_rate": 0.08125641743675908
+            },
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.13663559481852025,
+              "observed_positive_rate": 0.12413117507113869
+            },
+            {
+              "records": 42871,
+              "weight_sum": 42871.0,
+              "mean_predicted_probability": 0.21367438130472247,
+              "observed_positive_rate": 0.1964731403512864
+            },
+            {
+              "records": 42874,
+              "weight_sum": 42874.0,
+              "mean_predicted_probability": 0.3560589179021865,
+              "observed_positive_rate": 0.33110976349302607
+            }
+          ]
+        },
+        "survey_weighted": {
+          "roc_auc": 0.8491516900583234,
+          "pr_auc": 0.28821355963604744,
+          "brier_score": 0.052119126824121766,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.04283175277308776,
+            "precision": 0.533008444018291,
+            "recall": 0.022312370570434885,
+            "confusion_matrix": [
+              [
+                234941533.70798072,
+                318378.93241739273
+              ],
+              [
+                15922959.463618428,
+                363386.9974784851
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.19664839566370437,
+            "f1": 0.3577622912609642,
+            "precision": 0.2776517448669473,
+            "recall": 0.5028486471889844,
+            "confusion_matrix": [
+              [
+                213953654.89693382,
+                21306257.74346432
+              ],
+              [
+                8096779.175483227,
+                8189567.285613686
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 42874,
+              "weight_sum": 37645066.33699322,
+              "mean_predicted_probability": 0.003508312974130497,
+              "observed_positive_rate": 0.0032648024710734266
+            },
+            {
+              "records": 42874,
+              "weight_sum": 34987136.34659612,
+              "mean_predicted_probability": 0.006749968670391356,
+              "observed_positive_rate": 0.005931965205950868
+            },
+            {
+              "records": 42874,
+              "weight_sum": 31352982.815093607,
+              "mean_predicted_probability": 0.011733345840082393,
+              "observed_positive_rate": 0.009896418226822416
+            },
+            {
+              "records": 42873,
+              "weight_sum": 27094284.01164937,
+              "mean_predicted_probability": 0.019739577071462688,
+              "observed_positive_rate": 0.019912570782351473
+            },
+            {
+              "records": 42874,
+              "weight_sum": 24194640.618729115,
+              "mean_predicted_probability": 0.03287024181516302,
+              "observed_positive_rate": 0.029879387286842772
+            },
+            {
+              "records": 42898,
+              "weight_sum": 21648645.376211524,
+              "mean_predicted_probability": 0.054187430159797934,
+              "observed_positive_rate": 0.05399885501498336
+            },
+            {
+              "records": 42852,
+              "weight_sum": 20197586.624808118,
+              "mean_predicted_probability": 0.08675939532081162,
+              "observed_positive_rate": 0.08214029625088834
+            },
+            {
+              "records": 42874,
+              "weight_sum": 18742592.773774177,
+              "mean_predicted_probability": 0.13651337033087363,
+              "observed_positive_rate": 0.1218399760952081
+            },
+            {
+              "records": 42871,
+              "weight_sum": 18189397.662455976,
+              "mean_predicted_probability": 0.21338941452665122,
+              "observed_positive_rate": 0.19286473283238467
+            },
+            {
+              "records": 42874,
+              "weight_sum": 17493926.535183817,
+              "mean_predicted_probability": 0.35448680484861383,
+              "observed_positive_rate": 0.3294544517736609
+            }
+          ]
+        },
+        "positive_prevalence_unweighted": 0.08469274941805952,
+        "positive_prevalence_survey_weighted": 0.0647449360577675
+      }
+    },
+    "brfss_kidney": {
+      "target_source": "CHCKDNY2",
+      "eligible_rows": 431431,
+      "class_counts": {
+        "0": 410876,
+        "1": 20555
+      },
+      "model_family": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+      "model_file": "selected_pipeline.joblib",
+      "frozen_2024_threshold": 0.11527058866416934,
+      "threshold_selection_rule": "maximize validation F1; choose the highest threshold among ties",
+      "metrics": {
+        "unweighted": {
+          "roc_auc": 0.800504229669336,
+          "pr_auc": 0.16719088975233462,
+          "brier_score": 0.04224986338814905,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "confusion_matrix": [
+              [
+                410876,
+                0
+              ],
+              [
+                20555,
+                0
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.11527058866416934,
+            "f1": 0.245015805062598,
+            "precision": 0.16461813742704728,
+            "recall": 0.47891024081731937,
+            "confusion_matrix": [
+              [
+                360921,
+                49955
+              ],
+              [
+                10711,
+                9844
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 43144,
+              "weight_sum": 43144.0,
+              "mean_predicted_probability": 0.003389769509080206,
+              "observed_positive_rate": 0.004102540330057482
+            },
+            {
+              "records": 43143,
+              "weight_sum": 43143.0,
+              "mean_predicted_probability": 0.006378620212855658,
+              "observed_positive_rate": 0.005678789143082307
+            },
+            {
+              "records": 43143,
+              "weight_sum": 43143.0,
+              "mean_predicted_probability": 0.00983696404928434,
+              "observed_positive_rate": 0.008877454048165404
+            },
+            {
+              "records": 43143,
+              "weight_sum": 43143.0,
+              "mean_predicted_probability": 0.014470217248594605,
+              "observed_positive_rate": 0.012980089469902418
+            },
+            {
+              "records": 43144,
+              "weight_sum": 43144.0,
+              "mean_predicted_probability": 0.02152987623307332,
+              "observed_positive_rate": 0.019284257370665678
+            },
+            {
+              "records": 43142,
+              "weight_sum": 43142.0,
+              "mean_predicted_probability": 0.03247742807362446,
+              "observed_positive_rate": 0.02892772704093459
+            },
+            {
+              "records": 43143,
+              "weight_sum": 43143.0,
+              "mean_predicted_probability": 0.049159413189813574,
+              "observed_positive_rate": 0.0440395892728832
+            },
+            {
+              "records": 43144,
+              "weight_sum": 43144.0,
+              "mean_predicted_probability": 0.07399623057682893,
+              "observed_positive_rate": 0.0665677730391248
+            },
+            {
+              "records": 43142,
+              "weight_sum": 43142.0,
+              "mean_predicted_probability": 0.11137293164200661,
+              "observed_positive_rate": 0.10319410319410319
+            },
+            {
+              "records": 43143,
+              "weight_sum": 43143.0,
+              "mean_predicted_probability": 0.19301297739890186,
+              "observed_positive_rate": 0.18278747421366154
+            }
+          ]
+        },
+        "survey_weighted": {
+          "roc_auc": 0.8077879041158181,
+          "pr_auc": 0.151829046353858,
+          "brier_score": 0.034426499631402104,
+          "default_threshold_0_5": {
+            "threshold": 0.5,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "confusion_matrix": [
+              [
+                243445627.02671984,
+                0.0
+              ],
+              [
+                9693696.498987883,
+                0.0
+              ]
+            ]
+          },
+          "frozen_2024_threshold": {
+            "threshold": 0.11527058866416934,
+            "f1": 0.23303816252726298,
+            "precision": 0.15894818289735066,
+            "recall": 0.4365045576407961,
+            "confusion_matrix": [
+              [
+                221056075.8937995,
+                22389551.132920325
+              ],
+              [
+                5462353.796793044,
+                4231342.70219484
+              ]
+            ]
+          },
+          "calibration_bins": [
+            {
+              "records": 43144,
+              "weight_sum": 38691138.34013271,
+              "mean_predicted_probability": 0.0033332285472513087,
+              "observed_positive_rate": 0.005619251571788066
+            },
+            {
+              "records": 43143,
+              "weight_sum": 33281927.68446803,
+              "mean_predicted_probability": 0.006346953279662153,
+              "observed_positive_rate": 0.005902798507123775
+            },
+            {
+              "records": 43143,
+              "weight_sum": 30101810.84279442,
+              "mean_predicted_probability": 0.009792126303704112,
+              "observed_positive_rate": 0.008887414475753254
+            },
+            {
+              "records": 43143,
+              "weight_sum": 27015368.463090807,
+              "mean_predicted_probability": 0.014418741910478846,
+              "observed_positive_rate": 0.0148535447088325
+            },
+            {
+              "records": 43144,
+              "weight_sum": 24931239.852736533,
+              "mean_predicted_probability": 0.02145016848342283,
+              "observed_positive_rate": 0.01902778636572855
+            },
+            {
+              "records": 43142,
+              "weight_sum": 22044930.25018525,
+              "mean_predicted_probability": 0.03234580663629811,
+              "observed_positive_rate": 0.030542319851939632
+            },
+            {
+              "records": 43143,
+              "weight_sum": 20299225.823950082,
+              "mean_predicted_probability": 0.048972762389882726,
+              "observed_positive_rate": 0.046189205481912965
+            },
+            {
+              "records": 43144,
+              "weight_sum": 18925983.083317637,
+              "mean_predicted_probability": 0.07391404819965212,
+              "observed_positive_rate": 0.06398135455096964
+            },
+            {
+              "records": 43142,
+              "weight_sum": 18687948.452461794,
+              "mean_predicted_probability": 0.1118214505516616,
+              "observed_positive_rate": 0.10410502603386344
+            },
+            {
+              "records": 43143,
+              "weight_sum": 19159750.73257044,
+              "mean_predicted_probability": 0.1933350373077434,
+              "observed_positive_rate": 0.17585350754283535
+            }
+          ]
+        },
+        "positive_prevalence_unweighted": 0.04764377154168337,
+        "positive_prevalence_survey_weighted": 0.03829391800521041
+      }
+    }
+  }
+}

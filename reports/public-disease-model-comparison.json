@@ -1,0 +1,2752 @@
+{
+  "generated_at": "2026-10-21T09:32:04.211286+00:00",
+  "schema_version": 1,
+  "software_versions": {
+    "scikit_learn": "1.9.0",
+    "xgboost": "3.2.0"
+  },
+  "selection_protocol": {
+    "binary": "validation PR-AUC",
+    "multiclass": "validation macro F1",
+    "test_set_used_for_selection": false
+  },
+  "results": [
+    {
+      "dataset": "uci_liver",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "random_forest",
+      "validation_tied_models": [
+        "random_forest"
+      ],
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\uci_liver.csv",
+        "input_sha256": "18d70bde22b2a33c130c52630d6ead72e1da9dea5fb5608fe3f81d2e2318e190",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": null,
+        "reference_train_config_present": false,
+        "split_index_sha256": {
+          "train": "feb1b53d2b5b094577c3343e6e9c27ffa9fbc1c91d3cc5af49a4049cad7ced42",
+          "validation": "80757e150be4c76e9c6dacb0fa7a1430ef4b710514af0355ccd1700f335cd24c",
+          "test": "88dc2f05f064cc867b3d0c2786bee7adee7ef4aef846cdc9e33c54cb0597fe59"
+        },
+        "split_strategy": "stratified-row-wise",
+        "group_column": null,
+        "split_class_counts": {
+          "train": {
+            "0": 117,
+            "1": 291
+          },
+          "validation": {
+            "0": 25,
+            "1": 62
+          },
+          "test": {
+            "0": 25,
+            "1": 63
+          }
+        },
+        "split_group_counts": null,
+        "class_distribution": {
+          "0": 167,
+          "1": 416
+        },
+        "feature_columns": [
+          "Age",
+          "Gender",
+          "Total_Bilirubin",
+          "Direct_Bilirubin",
+          "Alkaline_Phosphotase",
+          "Alamine_Aminotransferase",
+          "Aspartate_Aminotransferase",
+          "Total_Proteins",
+          "Albumin",
+          "Albumin_and_Globulin_Ratio"
+        ],
+        "dropped_columns": [
+          "liver_disease"
+        ],
+        "dropped_column_reasons": {
+          "liver_disease": "target column"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 4,
+          "checked_feature_names": [
+            "Age",
+            "Alamine_Aminotransferase",
+            "Albumin",
+            "Albumin_and_Globulin_Ratio",
+            "Alkaline_Phosphotase",
+            "Aspartate_Aminotransferase",
+            "Direct_Bilirubin",
+            "Gender",
+            "Total_Bilirubin",
+            "Total_Proteins"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 6,
+          "skipped_features": [
+            {
+              "feature": "Gender",
+              "reason": "no_valid_numeric_rows"
+            },
+            {
+              "feature": "Total_Bilirubin",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Direct_Bilirubin",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Total_Proteins",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Albumin",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Albumin_and_Globulin_Ratio",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 10.0
+          },
+          "training_seconds": 9.172,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_liver\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.7126436781609196,
+              "pr_auc": 0.9015487309336594,
+              "roc_auc": 0.7606451612903226,
+              "at_selected_threshold": {
+                "threshold": 0.30477031232749696,
+                "f1": 0.8472222222222222,
+                "precision": 0.7439024390243902,
+                "recall": 0.9838709677419355,
+                "accuracy": 0.7471264367816092,
+                "confusion_matrix": [
+                  [
+                    4,
+                    21
+                  ],
+                  [
+                    1,
+                    61
+                  ]
+                ]
+              },
+              "brier_score": 0.18390449453506144,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7169811320754716,
+                "precision": 0.8636363636363636,
+                "recall": 0.6129032258064516,
+                "accuracy": 0.6551724137931034,
+                "confusion_matrix": [
+                  [
+                    19,
+                    6
+                  ],
+                  [
+                    24,
+                    38
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.7159090909090909,
+              "pr_auc": 0.9159798338390861,
+              "roc_auc": 0.7879365079365079,
+              "at_selected_threshold": {
+                "threshold": 0.30477031232749696,
+                "f1": 0.8421052631578947,
+                "precision": 0.8,
+                "recall": 0.8888888888888888,
+                "accuracy": 0.7613636363636364,
+                "confusion_matrix": [
+                  [
+                    11,
+                    14
+                  ],
+                  [
+                    7,
+                    56
+                  ]
+                ]
+              },
+              "brier_score": 0.19144833011638884,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7407407407407407,
+                "precision": 0.8888888888888888,
+                "recall": 0.6349206349206349,
+                "accuracy": 0.6818181818181818,
+                "confusion_matrix": [
+                  [
+                    20,
+                    5
+                  ],
+                  [
+                    23,
+                    40
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.30477031232749696,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9015487309336594
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.318,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_liver\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.7126436781609196,
+              "pr_auc": 0.9025567399732206,
+              "roc_auc": 0.7754838709677419,
+              "at_selected_threshold": {
+                "threshold": 0.44209801135658366,
+                "f1": 0.8527131782945736,
+                "precision": 0.8208955223880597,
+                "recall": 0.8870967741935484,
+                "accuracy": 0.7816091954022989,
+                "confusion_matrix": [
+                  [
+                    13,
+                    12
+                  ],
+                  [
+                    7,
+                    55
+                  ]
+                ]
+              },
+              "brier_score": 0.17209203784562874,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8099173553719008,
+                "precision": 0.8305084745762712,
+                "recall": 0.7903225806451613,
+                "accuracy": 0.735632183908046,
+                "confusion_matrix": [
+                  [
+                    15,
+                    10
+                  ],
+                  [
+                    13,
+                    49
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.7159090909090909,
+              "pr_auc": 0.8982252886090745,
+              "roc_auc": 0.7428571428571429,
+              "at_selected_threshold": {
+                "threshold": 0.44209801135658366,
+                "f1": 0.7878787878787878,
+                "precision": 0.7536231884057971,
+                "recall": 0.8253968253968254,
+                "accuracy": 0.6818181818181818,
+                "confusion_matrix": [
+                  [
+                    8,
+                    17
+                  ],
+                  [
+                    11,
+                    52
+                  ]
+                ]
+              },
+              "brier_score": 0.17968428457712995,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7741935483870968,
+                "precision": 0.7868852459016393,
+                "recall": 0.7619047619047619,
+                "accuracy": 0.6818181818181818,
+                "confusion_matrix": [
+                  [
+                    12,
+                    13
+                  ],
+                  [
+                    15,
+                    48
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.44209801135658366,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9025567399732206
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 0.4020618556701031
+          },
+          "training_seconds": 1.148,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_liver\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.7126436781609196,
+              "pr_auc": 0.8876143266394032,
+              "roc_auc": 0.7374193548387097,
+              "at_selected_threshold": {
+                "threshold": 0.30334100127220154,
+                "f1": 0.8382352941176471,
+                "precision": 0.7702702702702703,
+                "recall": 0.9193548387096774,
+                "accuracy": 0.7471264367816092,
+                "confusion_matrix": [
+                  [
+                    8,
+                    17
+                  ],
+                  [
+                    5,
+                    57
+                  ]
+                ]
+              },
+              "brier_score": 0.19570386409759521,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7833333333333333,
+                "precision": 0.8103448275862069,
+                "recall": 0.7580645161290323,
+                "accuracy": 0.7011494252873564,
+                "confusion_matrix": [
+                  [
+                    14,
+                    11
+                  ],
+                  [
+                    15,
+                    47
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.7159090909090909,
+              "pr_auc": 0.8959491494803122,
+              "roc_auc": 0.7365079365079366,
+              "at_selected_threshold": {
+                "threshold": 0.30334100127220154,
+                "f1": 0.8169014084507042,
+                "precision": 0.7341772151898734,
+                "recall": 0.9206349206349206,
+                "accuracy": 0.7045454545454546,
+                "confusion_matrix": [
+                  [
+                    4,
+                    21
+                  ],
+                  [
+                    5,
+                    58
+                  ]
+                ]
+              },
+              "brier_score": 0.18785515427589417,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7603305785123967,
+                "precision": 0.7931034482758621,
+                "recall": 0.7301587301587301,
+                "accuracy": 0.6704545454545454,
+                "confusion_matrix": [
+                  [
+                    13,
+                    12
+                  ],
+                  [
+                    17,
+                    46
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.30334100127220154,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.8876143266394032
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.017,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_liver\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.7126436781609196,
+              "pr_auc": 0.8988508623357419,
+              "roc_auc": 0.752258064516129,
+              "at_selected_threshold": {
+                "threshold": -0.3514688729460807,
+                "f1": 0.8472222222222222,
+                "precision": 0.7439024390243902,
+                "recall": 0.9838709677419355,
+                "accuracy": 0.7471264367816092,
+                "confusion_matrix": [
+                  [
+                    4,
+                    21
+                  ],
+                  [
+                    1,
+                    61
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.7159090909090909,
+              "pr_auc": 0.9141508899922404,
+              "roc_auc": 0.7847619047619048,
+              "at_selected_threshold": {
+                "threshold": -0.3514688729460807,
+                "f1": 0.8333333333333334,
+                "precision": 0.7971014492753623,
+                "recall": 0.873015873015873,
+                "accuracy": 0.75,
+                "confusion_matrix": [
+                  [
+                    11,
+                    14
+                  ],
+                  [
+                    8,
+                    55
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": -0.3514688729460807,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.8988508623357419
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 326,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.046,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_liver\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.7126436781609196,
+              "pr_auc": 0.7943139972378055,
+              "roc_auc": 0.5387096774193548,
+              "at_selected_threshold": {
+                "threshold": 0.4071648761404746,
+                "f1": 0.8322147651006712,
+                "precision": 0.7126436781609196,
+                "recall": 1.0,
+                "accuracy": 0.7126436781609196,
+                "confusion_matrix": [
+                  [
+                    0,
+                    25
+                  ],
+                  [
+                    0,
+                    62
+                  ]
+                ]
+              },
+              "brier_score": 0.21117486768618488,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8055555555555556,
+                "precision": 0.7073170731707317,
+                "recall": 0.9354838709677419,
+                "accuracy": 0.6781609195402298,
+                "confusion_matrix": [
+                  [
+                    1,
+                    24
+                  ],
+                  [
+                    4,
+                    58
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.7159090909090909,
+              "pr_auc": 0.7616782468399672,
+              "roc_auc": 0.52,
+              "at_selected_threshold": {
+                "threshold": 0.4071648761404746,
+                "f1": 0.8344370860927153,
+                "precision": 0.7159090909090909,
+                "recall": 1.0,
+                "accuracy": 0.7159090909090909,
+                "confusion_matrix": [
+                  [
+                    0,
+                    25
+                  ],
+                  [
+                    0,
+                    63
+                  ]
+                ]
+              },
+              "brier_score": 0.21344561820911262,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8299319727891157,
+                "precision": 0.7261904761904762,
+                "recall": 0.9682539682539683,
+                "accuracy": 0.7159090909090909,
+                "confusion_matrix": [
+                  [
+                    2,
+                    23
+                  ],
+                  [
+                    2,
+                    61
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.4071648761404746,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.7943139972378055
+          }
+        }
+      }
+    },
+    {
+      "dataset": "uci_parkinsons",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "logistic_regression",
+      "validation_tied_models": [
+        "logistic_regression",
+        "linear_svm"
+      ],
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\uci_parkinsons.csv",
+        "input_sha256": "1cb44608bb398b897d2b2891017262199a37e9e6a510a30977b356cae1a8e3a5",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": null,
+        "reference_train_config_present": false,
+        "split_index_sha256": {
+          "train": "00bde5b9a76f312f971044bbecbcc416da2a22f81025e19efd427905edd50547",
+          "validation": "f6093489f1c9eac27ac73d38dbdf01ac12c2c8f585542a8e3bb7492c5bb395b5",
+          "test": "7bdb6a63a8e2b89b1694fd9cb7efcb77a01bd75b6630117e3d2bec8a67ffc020"
+        },
+        "split_strategy": "group-disjoint",
+        "group_column": "subject_id",
+        "split_class_counts": {
+          "train": {
+            "0": 30,
+            "1": 102
+          },
+          "validation": {
+            "0": 6,
+            "1": 24
+          },
+          "test": {
+            "0": 12,
+            "1": 21
+          }
+        },
+        "split_group_counts": {
+          "train": 22,
+          "validation": 5,
+          "test": 5
+        },
+        "class_distribution": {
+          "0": 48,
+          "1": 147
+        },
+        "feature_columns": [
+          "MDVP:Fo(Hz)",
+          "MDVP:Fhi(Hz)",
+          "MDVP:Flo(Hz)",
+          "MDVP:Jitter(%)",
+          "MDVP:Jitter(Abs)",
+          "MDVP:RAP",
+          "MDVP:PPQ",
+          "Jitter:DDP",
+          "MDVP:Shimmer",
+          "MDVP:Shimmer(dB)",
+          "Shimmer:APQ3",
+          "Shimmer:APQ5",
+          "MDVP:APQ",
+          "Shimmer:DDA",
+          "NHR",
+          "HNR",
+          "RPDE",
+          "DFA",
+          "spread1",
+          "spread2",
+          "D2",
+          "PPE"
+        ],
+        "dropped_columns": [
+          "status",
+          "subject_id"
+        ],
+        "dropped_column_reasons": {
+          "status": "target column",
+          "subject_id": "subject identifier; recordings from one subject must stay in one split"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 0,
+          "checked_feature_names": [
+            "D2",
+            "DFA",
+            "HNR",
+            "Jitter:DDP",
+            "MDVP:APQ",
+            "MDVP:Fhi(Hz)",
+            "MDVP:Flo(Hz)",
+            "MDVP:Fo(Hz)",
+            "MDVP:Jitter(%)",
+            "MDVP:Jitter(Abs)",
+            "MDVP:PPQ",
+            "MDVP:RAP",
+            "MDVP:Shimmer",
+            "MDVP:Shimmer(dB)",
+            "NHR",
+            "PPE",
+            "RPDE",
+            "Shimmer:APQ3",
+            "Shimmer:APQ5",
+            "Shimmer:DDA",
+            "spread1",
+            "spread2"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 22,
+          "skipped_features": [
+            {
+              "feature": "MDVP:Fo(Hz)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Fhi(Hz)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Flo(Hz)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Jitter(%)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Jitter(Abs)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:RAP",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:PPQ",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Jitter:DDP",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Shimmer",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:Shimmer(dB)",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Shimmer:APQ3",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Shimmer:APQ5",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "MDVP:APQ",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "Shimmer:DDA",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "NHR",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "HNR",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "RPDE",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "DFA",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "spread1",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "spread2",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "D2",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "PPE",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 0.01
+          },
+          "training_seconds": 0.113,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_parkinsons\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.8,
+              "pr_auc": 0.9999999999999998,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.26668059154820417,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    0,
+                    24
+                  ]
+                ]
+              },
+              "brier_score": 0.13152971795662205,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8292682926829268,
+                "precision": 1.0,
+                "recall": 0.7083333333333334,
+                "accuracy": 0.7666666666666667,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    7,
+                    17
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.6363636363636364,
+              "pr_auc": 0.9425840347465062,
+              "roc_auc": 0.876984126984127,
+              "at_selected_threshold": {
+                "threshold": 0.26668059154820417,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": 0.15491482582079513,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8,
+                "precision": 0.6896551724137931,
+                "recall": 0.9523809523809523,
+                "accuracy": 0.696969696969697,
+                "confusion_matrix": [
+                  [
+                    3,
+                    9
+                  ],
+                  [
+                    1,
+                    20
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.26668059154820417,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9999999999999998
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.276,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_parkinsons\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.8,
+              "pr_auc": 0.9967948717948717,
+              "roc_auc": 0.9861111111111112,
+              "at_selected_threshold": {
+                "threshold": 0.29975788131674586,
+                "f1": 0.9787234042553191,
+                "precision": 1.0,
+                "recall": 0.9583333333333334,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    1,
+                    23
+                  ]
+                ]
+              },
+              "brier_score": 0.09629102774838821,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8837209302325582,
+                "precision": 1.0,
+                "recall": 0.7916666666666666,
+                "accuracy": 0.8333333333333334,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    5,
+                    19
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.6363636363636364,
+              "pr_auc": 0.9174642753060311,
+              "roc_auc": 0.8412698412698412,
+              "at_selected_threshold": {
+                "threshold": 0.29975788131674586,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": 0.21406837638585394,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.29975788131674586,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9967948717948717
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 0.29411764705882354
+          },
+          "training_seconds": 0.052,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_parkinsons\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.8,
+              "pr_auc": 0.9983333333333333,
+              "roc_auc": 0.9930555555555556,
+              "at_selected_threshold": {
+                "threshold": 0.059846922755241394,
+                "f1": 0.9795918367346939,
+                "precision": 0.96,
+                "recall": 1.0,
+                "accuracy": 0.9666666666666667,
+                "confusion_matrix": [
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    0,
+                    24
+                  ]
+                ]
+              },
+              "brier_score": 0.0644201785326004,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9333333333333333,
+                "precision": 1.0,
+                "recall": 0.875,
+                "accuracy": 0.9,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    3,
+                    21
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.6363636363636364,
+              "pr_auc": 0.9311099882787255,
+              "roc_auc": 0.8650793650793651,
+              "at_selected_threshold": {
+                "threshold": 0.059846922755241394,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": 0.26047608256340027,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.059846922755241394,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9983333333333333
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.014,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_parkinsons\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.8,
+              "pr_auc": 0.9999999999999998,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": -0.5532501578130784,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    0,
+                    24
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.6363636363636364,
+              "pr_auc": 0.9128360453671014,
+              "roc_auc": 0.8095238095238095,
+              "at_selected_threshold": {
+                "threshold": -0.5532501578130784,
+                "f1": 0.7777777777777778,
+                "precision": 0.6363636363636364,
+                "recall": 1.0,
+                "accuracy": 0.6363636363636364,
+                "confusion_matrix": [
+                  [
+                    0,
+                    12
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": -0.5532501578130784,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9999999999999998
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 132,
+            "max_iter": 35,
+            "early_stopping": false,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.033,
+          "warnings": [
+            "Stochastic Optimizer: Maximum iterations (35) reached and the optimization hasn't converged yet."
+          ],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_parkinsons\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.8,
+              "pr_auc": 0.9853756157635465,
+              "roc_auc": 0.9305555555555555,
+              "at_selected_threshold": {
+                "threshold": 0.4751755702522812,
+                "f1": 0.9565217391304348,
+                "precision": 1.0,
+                "recall": 0.9166666666666666,
+                "accuracy": 0.9333333333333333,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    2,
+                    22
+                  ]
+                ]
+              },
+              "brier_score": 0.1335876307100625,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8837209302325582,
+                "precision": 1.0,
+                "recall": 0.7916666666666666,
+                "accuracy": 0.8333333333333334,
+                "confusion_matrix": [
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    5,
+                    19
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.6363636363636364,
+              "pr_auc": 0.9728477909706843,
+              "roc_auc": 0.9444444444444444,
+              "at_selected_threshold": {
+                "threshold": 0.4751755702522812,
+                "f1": 0.8235294117647058,
+                "precision": 0.7,
+                "recall": 1.0,
+                "accuracy": 0.7272727272727273,
+                "confusion_matrix": [
+                  [
+                    3,
+                    9
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": 0.14527935726764227,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8235294117647058,
+                "precision": 0.7,
+                "recall": 1.0,
+                "accuracy": 0.7272727272727273,
+                "confusion_matrix": [
+                  [
+                    3,
+                    9
+                  ],
+                  [
+                    0,
+                    21
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.4751755702522812,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9853756157635465
+          }
+        }
+      }
+    },
+    {
+      "dataset": "uci_breast",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "logistic_regression",
+      "validation_tied_models": [
+        "logistic_regression"
+      ],
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\uci_breast.csv",
+        "input_sha256": "63b6fe952bee29e2895e3d80819d1b9cd411a93e803d11240ec9400ae8fe1bc6",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": null,
+        "reference_train_config_present": false,
+        "split_index_sha256": {
+          "train": "629209f971eac48d0aecdd35ad38968155ee81556a59c272d46d5bdd794a09c8",
+          "validation": "270f258a389588f0cec01eab7238d5afe72d81fe0574f6285f59b3d4e9d7b0de",
+          "test": "4843894939d695204f8c77e12a735718c7b2e29e2a905a56145d8d1514aa85e2"
+        },
+        "split_strategy": "stratified-row-wise",
+        "group_column": null,
+        "split_class_counts": {
+          "train": {
+            "0": 250,
+            "1": 148
+          },
+          "validation": {
+            "0": 53,
+            "1": 32
+          },
+          "test": {
+            "0": 54,
+            "1": 32
+          }
+        },
+        "split_group_counts": null,
+        "class_distribution": {
+          "0": 357,
+          "1": 212
+        },
+        "feature_columns": [
+          "radius_mean",
+          "texture_mean",
+          "perimeter_mean",
+          "area_mean",
+          "smoothness_mean",
+          "compactness_mean",
+          "concavity_mean",
+          "concave_points_mean",
+          "symmetry_mean",
+          "fractal_dimension_mean",
+          "radius_se",
+          "texture_se",
+          "perimeter_se",
+          "area_se",
+          "smoothness_se",
+          "compactness_se",
+          "concavity_se",
+          "concave_points_se",
+          "symmetry_se",
+          "fractal_dimension_se",
+          "radius_worst",
+          "texture_worst",
+          "perimeter_worst",
+          "area_worst",
+          "smoothness_worst",
+          "compactness_worst",
+          "concavity_worst",
+          "concave_points_worst",
+          "symmetry_worst",
+          "fractal_dimension_worst"
+        ],
+        "dropped_columns": [
+          "id",
+          "malignant"
+        ],
+        "dropped_column_reasons": {
+          "id": "id-like column",
+          "malignant": "target column"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 0,
+          "checked_feature_names": [
+            "area_mean",
+            "area_se",
+            "area_worst",
+            "compactness_mean",
+            "compactness_se",
+            "compactness_worst",
+            "concave_points_mean",
+            "concave_points_se",
+            "concave_points_worst",
+            "concavity_mean",
+            "concavity_se",
+            "concavity_worst",
+            "fractal_dimension_mean",
+            "fractal_dimension_se",
+            "fractal_dimension_worst",
+            "perimeter_mean",
+            "perimeter_se",
+            "perimeter_worst",
+            "radius_mean",
+            "radius_se",
+            "radius_worst",
+            "smoothness_mean",
+            "smoothness_se",
+            "smoothness_worst",
+            "symmetry_mean",
+            "symmetry_se",
+            "symmetry_worst",
+            "texture_mean",
+            "texture_se",
+            "texture_worst"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 30,
+          "skipped_features": [
+            {
+              "feature": "radius_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "texture_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "perimeter_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "area_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "smoothness_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "compactness_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concavity_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concave_points_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "symmetry_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "fractal_dimension_mean",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "radius_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "texture_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "perimeter_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "area_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "smoothness_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "compactness_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concavity_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concave_points_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "symmetry_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "fractal_dimension_se",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "radius_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "texture_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "perimeter_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "area_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "smoothness_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "compactness_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concavity_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "concave_points_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "symmetry_worst",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "fractal_dimension_worst",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 1.0
+          },
+          "training_seconds": 0.148,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_breast\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.3764705882352941,
+              "pr_auc": 0.9938830876330876,
+              "roc_auc": 0.995872641509434,
+              "at_selected_threshold": {
+                "threshold": 0.45662733527054983,
+                "f1": 0.967741935483871,
+                "precision": 1.0,
+                "recall": 0.9375,
+                "accuracy": 0.9764705882352941,
+                "confusion_matrix": [
+                  [
+                    53,
+                    0
+                  ],
+                  [
+                    2,
+                    30
+                  ]
+                ]
+              },
+              "brier_score": 0.024660213268725056,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9508196721311475,
+                "precision": 1.0,
+                "recall": 0.90625,
+                "accuracy": 0.9647058823529412,
+                "confusion_matrix": [
+                  [
+                    53,
+                    0
+                  ],
+                  [
+                    3,
+                    29
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.37209302325581395,
+              "pr_auc": 0.9980764678030303,
+              "roc_auc": 0.9988425925925927,
+              "at_selected_threshold": {
+                "threshold": 0.45662733527054983,
+                "f1": 0.9846153846153847,
+                "precision": 0.9696969696969697,
+                "recall": 1.0,
+                "accuracy": 0.9883720930232558,
+                "confusion_matrix": [
+                  [
+                    53,
+                    1
+                  ],
+                  [
+                    0,
+                    32
+                  ]
+                ]
+              },
+              "brier_score": 0.0131363966206828,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9846153846153847,
+                "precision": 0.9696969696969697,
+                "recall": 1.0,
+                "accuracy": 0.9883720930232558,
+                "confusion_matrix": [
+                  [
+                    53,
+                    1
+                  ],
+                  [
+                    0,
+                    32
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.45662733527054983,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9938830876330876
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.359,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_breast\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.3764705882352941,
+              "pr_auc": 0.9888664720695971,
+              "roc_auc": 0.9923349056603774,
+              "at_selected_threshold": {
+                "threshold": 0.5446697923705592,
+                "f1": 0.9508196721311475,
+                "precision": 1.0,
+                "recall": 0.90625,
+                "accuracy": 0.9647058823529412,
+                "confusion_matrix": [
+                  [
+                    53,
+                    0
+                  ],
+                  [
+                    3,
+                    29
+                  ]
+                ]
+              },
+              "brier_score": 0.03956994270500475,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9206349206349206,
+                "precision": 0.9354838709677419,
+                "recall": 0.90625,
+                "accuracy": 0.9411764705882353,
+                "confusion_matrix": [
+                  [
+                    51,
+                    2
+                  ],
+                  [
+                    3,
+                    29
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.37209302325581395,
+              "pr_auc": 0.9981617647058824,
+              "roc_auc": 0.9988425925925926,
+              "at_selected_threshold": {
+                "threshold": 0.5446697923705592,
+                "f1": 0.9841269841269841,
+                "precision": 1.0,
+                "recall": 0.96875,
+                "accuracy": 0.9883720930232558,
+                "confusion_matrix": [
+                  [
+                    54,
+                    0
+                  ],
+                  [
+                    1,
+                    31
+                  ]
+                ]
+              },
+              "brier_score": 0.020134806820443274,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9841269841269841,
+                "precision": 1.0,
+                "recall": 0.96875,
+                "accuracy": 0.9883720930232558,
+                "confusion_matrix": [
+                  [
+                    54,
+                    0
+                  ],
+                  [
+                    1,
+                    31
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.5446697923705592,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9888664720695971
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 1.6891891891891893
+          },
+          "training_seconds": 0.155,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_breast\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.3764705882352941,
+              "pr_auc": 0.9909722222222223,
+              "roc_auc": 0.9923349056603774,
+              "at_selected_threshold": {
+                "threshold": 0.34779417514801025,
+                "f1": 0.9841269841269841,
+                "precision": 1.0,
+                "recall": 0.96875,
+                "accuracy": 0.9882352941176471,
+                "confusion_matrix": [
+                  [
+                    53,
+                    0
+                  ],
+                  [
+                    1,
+                    31
+                  ]
+                ]
+              },
+              "brier_score": 0.020392771810293198,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.967741935483871,
+                "precision": 1.0,
+                "recall": 0.9375,
+                "accuracy": 0.9764705882352941,
+                "confusion_matrix": [
+                  [
+                    53,
+                    0
+                  ],
+                  [
+                    2,
+                    30
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.37209302325581395,
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "at_selected_threshold": {
+                "threshold": 0.34779417514801025,
+                "f1": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "accuracy": 1.0,
+                "confusion_matrix": [
+                  [
+                    54,
+                    0
+                  ],
+                  [
+                    0,
+                    32
+                  ]
+                ]
+              },
+              "brier_score": 0.0069547477178275585,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9841269841269841,
+                "precision": 1.0,
+                "recall": 0.96875,
+                "accuracy": 0.9883720930232558,
+                "confusion_matrix": [
+                  [
+                    54,
+                    0
+                  ],
+                  [
+                    1,
+                    31
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.34779417514801025,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9909722222222223
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.013,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_breast\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.3764705882352941,
+              "pr_auc": 0.9760077012496368,
+              "roc_auc": 0.9705188679245282,
+              "at_selected_threshold": {
+                "threshold": -0.5209362946315975,
+                "f1": 0.9523809523809523,
+                "precision": 0.967741935483871,
+                "recall": 0.9375,
+                "accuracy": 0.9647058823529412,
+                "confusion_matrix": [
+                  [
+                    52,
+                    1
+                  ],
+                  [
+                    2,
+                    30
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.37209302325581395,
+              "pr_auc": 0.9938330789847667,
+              "roc_auc": 0.9965277777777778,
+              "at_selected_threshold": {
+                "threshold": -0.5209362946315975,
+                "f1": 0.927536231884058,
+                "precision": 0.8648648648648649,
+                "recall": 1.0,
+                "accuracy": 0.9418604651162791,
+                "confusion_matrix": [
+                  [
+                    49,
+                    5
+                  ],
+                  [
+                    0,
+                    32
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": -0.5209362946315975,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9760077012496368
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 318,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.06,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\uci_breast\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.3764705882352941,
+              "pr_auc": 0.9657414259895878,
+              "roc_auc": 0.9734669811320755,
+              "at_selected_threshold": {
+                "threshold": 0.7723586484483344,
+                "f1": 0.9,
+                "precision": 0.9642857142857143,
+                "recall": 0.84375,
+                "accuracy": 0.9294117647058824,
+                "confusion_matrix": [
+                  [
+                    52,
+                    1
+                  ],
+                  [
+                    5,
+                    27
+                  ]
+                ]
+              },
+              "brier_score": 0.12211441738501783,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.7948717948717948,
+                "precision": 0.6739130434782609,
+                "recall": 0.96875,
+                "accuracy": 0.8117647058823529,
+                "confusion_matrix": [
+                  [
+                    38,
+                    15
+                  ],
+                  [
+                    1,
+                    31
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.37209302325581395,
+              "pr_auc": 0.9953368015552996,
+              "roc_auc": 0.9971064814814814,
+              "at_selected_threshold": {
+                "threshold": 0.7723586484483344,
+                "f1": 0.7924528301886793,
+                "precision": 1.0,
+                "recall": 0.65625,
+                "accuracy": 0.872093023255814,
+                "confusion_matrix": [
+                  [
+                    54,
+                    0
+                  ],
+                  [
+                    11,
+                    21
+                  ]
+                ]
+              },
+              "brier_score": 0.09535469625922936,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9142857142857143,
+                "precision": 0.8421052631578947,
+                "recall": 1.0,
+                "accuracy": 0.9302325581395349,
+                "confusion_matrix": [
+                  [
+                    48,
+                    6
+                  ],
+                  [
+                    0,
+                    32
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7723586484483344,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9657414259895878
+          }
+        }
+      }
+    },
+    {
+      "dataset": "nhanes_anemia",
+      "task_type": "binary",
+      "selection_metric": "validation PR-AUC",
+      "selected_model": "logistic_regression",
+      "validation_tied_models": [
+        "logistic_regression"
+      ],
+      "primary_metric": "pr_auc",
+      "metadata": {
+        "input_file": "data\\processed\\nhanes_anemia.csv",
+        "input_sha256": "2104047fde8195860c72d73a654904e18f691d0cc879727d39f32004911cd8dd",
+        "reference_train_config_input_sha256": null,
+        "input_matches_saved_training_config": null,
+        "reference_train_config_present": false,
+        "split_index_sha256": {
+          "train": "006ec359791c22045be8a8af73e38a1401c38be279c1cdb3a7fbdc3d28972129",
+          "validation": "db5dcb5b7cfe3a59133db82004c49ed9fbbe841ad1dc82457b8074eef87a52d1",
+          "test": "5732b24760283ea871ac9b28db2513e295201d660b6d91302133abcd88401853"
+        },
+        "split_strategy": "stratified-row-wise",
+        "group_column": null,
+        "split_class_counts": {
+          "train": {
+            "0": 3568,
+            "1": 428
+          },
+          "validation": {
+            "0": 765,
+            "1": 92
+          },
+          "test": {
+            "0": 765,
+            "1": 92
+          }
+        },
+        "split_group_counts": null,
+        "class_distribution": {
+          "0": 5098,
+          "1": 612
+        },
+        "feature_columns": [
+          "RIDAGEYR",
+          "RIAGENDR",
+          "RIDRETH3",
+          "LBXWBCSI",
+          "LBXLYPCT",
+          "LBXMOPCT",
+          "LBXNEPCT",
+          "LBXEOPCT",
+          "LBXBAPCT",
+          "LBDLYMNO",
+          "LBDMONO",
+          "LBDNENO",
+          "LBDEONO",
+          "LBDBANO",
+          "LBXRBCSI",
+          "LBXHCT",
+          "LBXMCVSI",
+          "LBXMC",
+          "LBXMCHSI",
+          "LBXRDW",
+          "LBXPLTSI",
+          "LBXMPSI",
+          "LBXNRBC"
+        ],
+        "dropped_columns": [
+          "_SURVEY_WEIGHT",
+          "anemia"
+        ],
+        "dropped_column_reasons": {
+          "_SURVEY_WEIGHT": "survey weight; retained for analysis, not a predictive feature",
+          "anemia": "target column"
+        },
+        "target_leakage_guard": {
+          "enabled": true,
+          "note": "Guard runs after feature selection and before split/model fitting.",
+          "thresholds": {
+            "warning": {
+              "equality_match_rate": 0.9,
+              "inverse_match_rate": 0.9
+            },
+            "hard_fail": {
+              "equality_match_rate": 0.995,
+              "inverse_match_rate": 0.995
+            }
+          },
+          "checked_feature_count": 4,
+          "checked_feature_names": [
+            "LBDBANO",
+            "LBDEONO",
+            "LBDLYMNO",
+            "LBDMONO",
+            "LBDNENO",
+            "LBXBAPCT",
+            "LBXEOPCT",
+            "LBXHCT",
+            "LBXLYPCT",
+            "LBXMC",
+            "LBXMCHSI",
+            "LBXMCVSI",
+            "LBXMOPCT",
+            "LBXMPSI",
+            "LBXNEPCT",
+            "LBXNRBC",
+            "LBXPLTSI",
+            "LBXRBCSI",
+            "LBXRDW",
+            "LBXWBCSI",
+            "RIAGENDR",
+            "RIDAGEYR",
+            "RIDRETH3"
+          ],
+          "warning_flagged_features": [],
+          "hard_failures": [],
+          "skipped_feature_count": 19,
+          "skipped_features": [
+            {
+              "feature": "LBXWBCSI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXLYPCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXMOPCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXNEPCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXEOPCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXBAPCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBDLYMNO",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBDMONO",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBDNENO",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBDEONO",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBDBANO",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXRBCSI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXHCT",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXMCVSI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXMC",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXMCHSI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXRDW",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXMPSI",
+              "reason": "non_integer_like_values"
+            },
+            {
+              "feature": "LBXNRBC",
+              "reason": "non_integer_like_values"
+            }
+          ]
+        },
+        "settings": {
+          "random_state": 42,
+          "train_ratio": 0.7,
+          "val_ratio": 0.15,
+          "test_ratio": 0.15,
+          "max_iter": 2000,
+          "c_grid": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "cv_max_folds": 5
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "status": "completed",
+          "parameters": {
+            "model__C": 100.0
+          },
+          "training_seconds": 0.449,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\nhanes_anemia\\logistic_regression.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9997649755066366,
+              "roc_auc": 0.9999715828360329,
+              "at_selected_threshold": {
+                "threshold": 0.7732926588656969,
+                "f1": 0.9945945945945946,
+                "precision": 0.989247311827957,
+                "recall": 1.0,
+                "accuracy": 0.9988331388564761,
+                "confusion_matrix": [
+                  [
+                    764,
+                    1
+                  ],
+                  [
+                    0,
+                    92
+                  ]
+                ]
+              },
+              "brier_score": 0.0035986319340375705,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9787234042553191,
+                "precision": 0.9583333333333334,
+                "recall": 1.0,
+                "accuracy": 0.9953325554259043,
+                "confusion_matrix": [
+                  [
+                    761,
+                    4
+                  ],
+                  [
+                    0,
+                    92
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9979196970436983,
+              "roc_auc": 0.9997442455242967,
+              "at_selected_threshold": {
+                "threshold": 0.7732926588656969,
+                "f1": 0.9608938547486033,
+                "precision": 0.9885057471264368,
+                "recall": 0.9347826086956522,
+                "accuracy": 0.9918319719953326,
+                "confusion_matrix": [
+                  [
+                    764,
+                    1
+                  ],
+                  [
+                    6,
+                    86
+                  ]
+                ]
+              },
+              "brier_score": 0.004553905488784204,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9621621621621622,
+                "precision": 0.956989247311828,
+                "recall": 0.967391304347826,
+                "accuracy": 0.9918319719953326,
+                "confusion_matrix": [
+                  [
+                    761,
+                    4
+                  ],
+                  [
+                    3,
+                    89
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7732926588656969,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9997649755066366
+          }
+        },
+        "random_forest": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 16,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4
+          },
+          "training_seconds": 0.626,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\nhanes_anemia\\random_forest.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9526799731721362,
+              "roc_auc": 0.9901392441034385,
+              "at_selected_threshold": {
+                "threshold": 0.6230817662022302,
+                "f1": 0.8888888888888888,
+                "precision": 0.9090909090909091,
+                "recall": 0.8695652173913043,
+                "accuracy": 0.9766627771295215,
+                "confusion_matrix": [
+                  [
+                    757,
+                    8
+                  ],
+                  [
+                    12,
+                    80
+                  ]
+                ]
+              },
+              "brier_score": 0.024728459399015107,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8736842105263158,
+                "precision": 0.8469387755102041,
+                "recall": 0.9021739130434783,
+                "accuracy": 0.9719953325554259,
+                "confusion_matrix": [
+                  [
+                    750,
+                    15
+                  ],
+                  [
+                    9,
+                    83
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9552851945852443,
+              "roc_auc": 0.9915601023017903,
+              "at_selected_threshold": {
+                "threshold": 0.6230817662022302,
+                "f1": 0.8914285714285715,
+                "precision": 0.9397590361445783,
+                "recall": 0.8478260869565217,
+                "accuracy": 0.9778296382730455,
+                "confusion_matrix": [
+                  [
+                    760,
+                    5
+                  ],
+                  [
+                    14,
+                    78
+                  ]
+                ]
+              },
+              "brier_score": 0.023486030056220568,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.8586387434554974,
+                "precision": 0.8282828282828283,
+                "recall": 0.8913043478260869,
+                "accuracy": 0.9684947491248541,
+                "confusion_matrix": [
+                  [
+                    748,
+                    17
+                  ],
+                  [
+                    10,
+                    82
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.6230817662022302,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9526799731721362
+          }
+        },
+        "xgboost": {
+          "status": "completed",
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "tree_method": "hist",
+            "n_jobs": 4,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "binary:logistic",
+            "eval_metric": "logloss",
+            "scale_pos_weight": 8.336448598130842
+          },
+          "training_seconds": 0.291,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\nhanes_anemia\\xgboost.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9922757399891248,
+              "roc_auc": 0.9988491048593351,
+              "at_selected_threshold": {
+                "threshold": 0.7381827235221863,
+                "f1": 0.9726775956284153,
+                "precision": 0.978021978021978,
+                "recall": 0.967391304347826,
+                "accuracy": 0.9941656942823804,
+                "confusion_matrix": [
+                  [
+                    763,
+                    2
+                  ],
+                  [
+                    3,
+                    89
+                  ]
+                ]
+              },
+              "brier_score": 0.009789137169718742,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.9319371727748691,
+                "precision": 0.898989898989899,
+                "recall": 0.967391304347826,
+                "accuracy": 0.9848308051341891,
+                "confusion_matrix": [
+                  [
+                    755,
+                    10
+                  ],
+                  [
+                    3,
+                    89
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9900982873255106,
+              "roc_auc": 0.9986359761295822,
+              "at_selected_threshold": {
+                "threshold": 0.7381827235221863,
+                "f1": 0.9438202247191011,
+                "precision": 0.9767441860465116,
+                "recall": 0.9130434782608695,
+                "accuracy": 0.9883313885647608,
+                "confusion_matrix": [
+                  [
+                    763,
+                    2
+                  ],
+                  [
+                    8,
+                    84
+                  ]
+                ]
+              },
+              "brier_score": 0.009285086765885353,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.925531914893617,
+                "precision": 0.90625,
+                "recall": 0.9456521739130435,
+                "accuracy": 0.9836639439906651,
+                "confusion_matrix": [
+                  [
+                    756,
+                    9
+                  ],
+                  [
+                    5,
+                    87
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.7381827235221863,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9922757399891248
+          }
+        },
+        "linear_svm": {
+          "status": "completed",
+          "parameters": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "kernel": "linear",
+            "max_iter": 5000
+          },
+          "training_seconds": 0.05,
+          "warnings": [],
+          "artifact_path": "models\\public_benchmark_candidates\\nhanes_anemia\\linear_svm.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9976647713875353,
+              "roc_auc": 0.9996589940323956,
+              "at_selected_threshold": {
+                "threshold": 0.34901806016613124,
+                "f1": 0.9891304347826086,
+                "precision": 0.9891304347826086,
+                "recall": 0.9891304347826086,
+                "accuracy": 0.9976662777129521,
+                "confusion_matrix": [
+                  [
+                    764,
+                    1
+                  ],
+                  [
+                    1,
+                    91
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "test": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.9955546486491433,
+              "roc_auc": 0.9994600738846263,
+              "at_selected_threshold": {
+                "threshold": 0.34901806016613124,
+                "f1": 0.9565217391304348,
+                "precision": 0.9565217391304348,
+                "recall": 0.9565217391304348,
+                "accuracy": 0.9906651108518086,
+                "confusion_matrix": [
+                  [
+                    761,
+                    4
+                  ],
+                  [
+                    4,
+                    88
+                  ]
+                ]
+              },
+              "brier_score": null,
+              "at_default_threshold_0_5": null
+            },
+            "selected_threshold": 0.34901806016613124,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.9976647713875353
+          }
+        },
+        "mlp": {
+          "status": "completed",
+          "parameters": {
+            "hidden_layer_sizes": [
+              32
+            ],
+            "activation": "relu",
+            "alpha": 0.0001,
+            "batch_size": 1024,
+            "max_iter": 35,
+            "early_stopping": true,
+            "class_weight": "not supported by MLPClassifier"
+          },
+          "training_seconds": 0.438,
+          "warnings": [
+            "Stochastic Optimizer: Maximum iterations (35) reached and the optimization hasn't converged yet."
+          ],
+          "artifact_path": "models\\public_benchmark_candidates\\nhanes_anemia\\mlp.joblib",
+          "metrics": {
+            "validation": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.6177661026798852,
+              "roc_auc": 0.9033532253481102,
+              "at_selected_threshold": {
+                "threshold": 0.20332712507932,
+                "f1": 0.6027397260273972,
+                "precision": 0.5196850393700787,
+                "recall": 0.717391304347826,
+                "accuracy": 0.8984830805134189,
+                "confusion_matrix": [
+                  [
+                    704,
+                    61
+                  ],
+                  [
+                    26,
+                    66
+                  ]
+                ]
+              },
+              "brier_score": 0.06353727732650225,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.4132231404958678,
+                "precision": 0.8620689655172413,
+                "recall": 0.2717391304347826,
+                "accuracy": 0.9171528588098017,
+                "confusion_matrix": [
+                  [
+                    761,
+                    4
+                  ],
+                  [
+                    67,
+                    25
+                  ]
+                ]
+              }
+            },
+            "test": {
+              "prevalence": 0.1073512252042007,
+              "pr_auc": 0.742868602198886,
+              "roc_auc": 0.9359619210002841,
+              "at_selected_threshold": {
+                "threshold": 0.20332712507932,
+                "f1": 0.6606334841628959,
+                "precision": 0.5658914728682171,
+                "recall": 0.7934782608695652,
+                "accuracy": 0.912485414235706,
+                "confusion_matrix": [
+                  [
+                    709,
+                    56
+                  ],
+                  [
+                    19,
+                    73
+                  ]
+                ]
+              },
+              "brier_score": 0.05469746263807311,
+              "at_default_threshold_0_5": {
+                "threshold": 0.5,
+                "f1": 0.48,
+                "precision": 0.9090909090909091,
+                "recall": 0.32608695652173914,
+                "accuracy": 0.9241540256709452,
+                "confusion_matrix": [
+                  [
+                    762,
+                    3
+                  ],
+                  [
+                    62,
+                    30
+                  ]
+                ]
+              }
+            },
+            "selected_threshold": 0.20332712507932,
+            "threshold_selection_rule": "maximize validation F1; choose highest threshold among ties",
+            "selection_metric": "validation PR-AUC",
+            "validation_selection_score": 0.6177661026798852
+          }
+        }
+      }
+    }
+  ]
+}

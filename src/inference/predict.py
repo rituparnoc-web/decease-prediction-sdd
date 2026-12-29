@@ -11,7 +11,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 
-from src.training.config import DATASET_CONFIGS
+from src.training.config import BRFSS_DATASET_NAMES, DATASET_CONFIGS
 
 
 HEART_BASELINE_WARNING = (
@@ -35,6 +35,18 @@ CLASS_LABEL_MAPS: dict[str, dict[int, str]] = {
     "kidney": {
         0: "ckd",
         1: "notckd",
+    },
+    "brfss_diabetes": {
+        0: "no self-reported diabetes",
+        1: "self-reported diabetes",
+    },
+    "brfss_heart": {
+        0: "no self-reported heart disease or heart attack",
+        1: "self-reported heart disease or heart attack",
+    },
+    "brfss_kidney": {
+        0: "no self-reported kidney disease",
+        1: "self-reported kidney disease",
     },
 }
 
@@ -80,8 +92,17 @@ def _build_model_paths(dataset_name: str, models_dir: Path) -> tuple[Path, Path,
     )
 
 
+def _resolve_model_path(model_dir: Path, default_model_path: Path, train_config: dict[str, Any] | None) -> Path:
+    if not train_config:
+        return default_model_path
+    serving_file = train_config.get("serving_pipeline_file")
+    return model_dir / serving_file if serving_file else default_model_path
+
+
 def load_model_or_pipeline(dataset_name: str, models_dir: Path = Path("models")) -> Any:
-    _, model_path, _, _, _ = _build_model_paths(dataset_name, models_dir)
+    model_dir, default_model_path, _, _, train_config_path = _build_model_paths(dataset_name, models_dir)
+    train_config = _load_optional_json(train_config_path)
+    model_path = _resolve_model_path(model_dir, default_model_path, train_config)
     if not model_path.exists():
         raise FileNotFoundError(f"Model pipeline was not found: {model_path}")
     return joblib.load(model_path)
@@ -95,7 +116,10 @@ def load_feature_schema(dataset_name: str, models_dir: Path = Path("models")) ->
 
 
 def _load_dataset_artifacts(dataset_name: str, models_dir: Path = Path("models")) -> DatasetArtifacts:
-    model_dir, model_path, schema_path, metrics_path, train_config_path = _build_model_paths(dataset_name, models_dir)
+    model_dir, default_model_path, schema_path, metrics_path, train_config_path = _build_model_paths(dataset_name, models_dir)
+
+    train_config = _load_optional_json(train_config_path)
+    model_path = _resolve_model_path(model_dir, default_model_path, train_config)
 
     if not model_path.exists():
         raise FileNotFoundError(f"Model pipeline was not found: {model_path}")
@@ -115,7 +139,7 @@ def _load_dataset_artifacts(dataset_name: str, models_dir: Path = Path("models")
         pipeline=pipeline,
         schema=schema,
         metrics=_load_optional_json(metrics_path),
-        train_config=_load_optional_json(train_config_path),
+        train_config=train_config,
     )
 
 
@@ -135,7 +159,7 @@ def _infer_feature_types(pipeline: Any, dataset_name: str, feature_columns: list
     numeric = set(feature_columns)
     categorical: set[str] = set()
 
-    if dataset_name != "heart":
+    if dataset_name != "heart" and dataset_name not in BRFSS_DATASET_NAMES:
         return numeric, categorical
 
     if not isinstance(pipeline, Pipeline):
@@ -321,6 +345,7 @@ def _build_metric_summary(metrics: dict[str, Any] | None) -> dict[str, Any] | No
     summary: dict[str, Any] = {
         "task_type": metrics.get("task_type"),
         "best_params": metrics.get("best_params"),
+        "model_family": metrics.get("model_family", "logistic_regression"),
     }
 
     validation = metrics.get("validation", {})
@@ -347,6 +372,25 @@ def _build_metric_summary(metrics: dict[str, Any] | None) -> dict[str, Any] | No
             "roc_auc_ovr_macro": test.get("roc_auc_ovr_macro"),
         }
 
+    threshold_analysis = metrics.get("threshold_analysis")
+    if threshold_analysis:
+        selected = threshold_analysis.get("selected", {})
+        precision_candidate = threshold_analysis.get("precision_oriented_candidate", {})
+        summary["threshold_analysis"] = {
+            "default_threshold": threshold_analysis.get("default_threshold"),
+            "selected": {
+                "threshold": selected.get("threshold"),
+                "selection_rule": selected.get("selection_rule"),
+                "test": selected.get("test"),
+            },
+            "precision_oriented_candidate": {
+                "threshold": precision_candidate.get("threshold"),
+                "validation_recall_floor": precision_candidate.get("validation_recall_floor"),
+                "selection_rule": precision_candidate.get("selection_rule"),
+                "test": precision_candidate.get("test"),
+            },
+        }
+
     return summary
 
 
@@ -356,6 +400,7 @@ def format_prediction_response(
     class_probabilities: dict[str, float] | None,
     validation_warnings: list[str],
     metric_summary: dict[str, Any] | None,
+    decision_threshold: float | None = None,
 ) -> dict[str, Any]:
     prediction = _to_python_scalar(predicted_class)
 
@@ -371,6 +416,8 @@ def format_prediction_response(
         "validation_warnings": validation_warnings,
         "model_metric_summary": metric_summary,
     }
+    if decision_threshold is not None:
+        response["decision_threshold"] = decision_threshold
 
     if dataset_name == "heart":
         response["model_warning"] = HEART_BASELINE_WARNING
@@ -431,9 +478,6 @@ def run_prediction(
         all_warnings.append(warnings)
 
     frame = prepare_input_dataframe(validated_records, feature_order)
-
-    predicted = artifacts.pipeline.predict(frame)
-
     supports_proba = hasattr(artifacts.pipeline, "predict_proba")
     probabilities: np.ndarray | None = None
     class_labels: list[Any] | None = None
@@ -441,6 +485,18 @@ def run_prediction(
     if supports_proba:
         probabilities = artifacts.pipeline.predict_proba(frame)
         class_labels = [_to_python_scalar(value) for value in artifacts.pipeline.classes_]
+
+    decision_threshold: float | None = None
+    if dataset_name in BRFSS_DATASET_NAMES and artifacts.train_config is not None:
+        threshold_config = artifacts.train_config.get("decision_thresholds", {})
+        selected_threshold = threshold_config.get("selected", {}).get("threshold")
+        if selected_threshold is not None:
+            decision_threshold = float(selected_threshold)
+
+    if decision_threshold is not None and probabilities is not None:
+        predicted = (probabilities[:, 1] >= decision_threshold).astype(int)
+    else:
+        predicted = artifacts.pipeline.predict(frame)
 
     metric_summary = _build_metric_summary(artifacts.metrics)
 
@@ -460,6 +516,7 @@ def run_prediction(
                 class_probabilities=class_probabilities,
                 validation_warnings=all_warnings[index],
                 metric_summary=metric_summary,
+                decision_threshold=decision_threshold,
             )
         )
 

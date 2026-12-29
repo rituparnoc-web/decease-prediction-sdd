@@ -276,4 +276,82 @@ feature_schema.json contains:
 
 Cross-dataset reports:
 - reports/training-metrics-summary.json
-- reports/training-metrics-summary.md
+- docs/reports/training-metrics-summary.md
+
+## 13. BRFSS 2024 Large-Cohort Extension
+
+The BRFSS 2024 respondent file is a separate large cohort, not a row-wise append to the Pima diabetes, UCI heart, or CKD data. Those datasets have different populations, feature definitions, and outcome semantics.
+
+Source and preparation:
+- Input: `data/external/brfss_2024.parquet`, a CDC-derived, commit-pinned Parquet conversion of the official CDC BRFSS 2024 release.
+- Expected source rows: 457,670; the preparation report records the local SHA-256.
+- Run: `python -m src.features.brfss_2024`.
+- Outputs: `data/processed/brfss_diabetes.csv`, `brfss_heart.csv`, and `brfss_kidney.csv`, EDA Markdown at `docs/datasets/brfss-2024-eda.md`, JSON under `reports`, and figures under `reports/figures`.
+- The three output cohorts use shared demographic, behavior, and general-health predictors; outcome variables and `_LLCPWT` are excluded from predictors. `_LLCPWT` is retained in the cohort file for analysis only.
+- Missing/invalid predictors are retained as missing and imputed inside each training fold. Categorical fields use most-frequent imputation and one-hot encoding; numeric fields use median imputation and standardization.
+
+Targets and observed eligible rows:
+- `brfss_diabetes`: `DIABETE4=1` -> positive, `DIABETE4=3` -> negative; pregnancy-only diabetes, prediabetes, and nonresponse are excluded. Current eligible N: 441,934.
+- `brfss_heart`: CDC-derived `_MICHD=1` -> positive, `_MICHD=2` -> negative. Current eligible N: 452,464.
+- `brfss_kidney`: `CHCKDNY2=1` -> positive, `CHCKDNY2=2` -> negative; nonresponse is excluded. Current eligible N: 455,691.
+
+Training and inference:
+- `python -m src.training.train_logistic --dataset brfss-all` trains the three BRFSS tasks using the same stratified 70/15/15 split, train-fold preprocessing, C grid search, and artifact schema as the existing logistic baseline.
+- `python -m src.training.compare_brfss_models` compares logistic regression, 12-feature HistGradientBoosting, and a 15-feature access-augmented HistGradientBoosting model on the saved split fingerprints, selecting by validation PR-AUC. The added fields are `PERSDOC3`, `MEDCOST1`, and `CHECKUP1`; interpret their contribution as healthcare-access/utilization signal, not purely biological risk. The current winner is saved as `selected_pipeline.joblib`; logistic and 12-feature tree baselines remain available.
+- The selected access-augmented model is sigmoid-calibrated using 3-fold cross-validation on training rows only; calibration is promoted only if validation Brier improves. The selected F1 threshold is learned on validation predictions and used by inference.
+- The comparison also fits a separate survey-weighted HistGradientBoosting candidate using `_LLCPWT` normalized to mean 1 on training rows. Weighted and unweighted metrics are reported separately; the weighted candidate is a sensitivity analysis and not automatically selected.
+- `docs/reports/brfss-model-comparison.md` reports model-family metrics, fit times, weighted/unweighted Brier, calibration decision, and validation-selected operating thresholds. The test split is not used to select the model or threshold.
+- `python -m src.training.validate_brfss_external` evaluates the frozen 2024 models/thresholds on 2023 without retuning. This is historical cross-year transportability, not prospective validation. Results are in `docs/reports/brfss-2023-external-validation.md`.
+- Current selected-model test PR-AUC: diabetes 0.4049, heart 0.3322, kidney 0.1785. Test F1 at validation-selected thresholds: 0.4593, 0.3958, and 0.2599, respectively.
+- `--dataset all` continues to mean only the original three legacy datasets.
+- Inference dataset keys are `brfss_diabetes`, `brfss_heart`, and `brfss_kidney`.
+- The selected BRFSS serving models are unweighted; a separate survey-weighted candidate is retained as a sensitivity comparison, and weighted prevalence is reported in EDA. Predictions represent self-reported prior diagnoses and are not clinical diagnoses or future-onset estimates.
+
+## 14. Model Family Comparison
+
+Implementation: `src/training/compare_models.py`.
+
+Run the controlled comparison for all six existing dataset tasks:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.compare_models --dataset all
+```
+
+Supported selectors are `all`, `legacy-all`, `brfss-all`, and each key in the dataset configuration. Candidate families are logistic regression, random forest, XGBoost, linear SVM, and scikit-learn MLP; BRFSS also compares the existing HistGradientBoosting model. Preprocessing is fitted within each training pipeline. BRFSS runs require the saved input hashes and split fingerprints to match. If a legacy input hash has changed, the runner recreates deterministic stratified 70/15/15 splits from the current data, records the hash mismatch, and refuses direct equivalence claims against the old saved metrics.
+
+Selection is per task: validation PR-AUC for binary tasks and validation macro F1 for legacy multiclass heart disease. Binary decision thresholds are chosen on validation scores only. The held-out test split is reported separately and is not used to select models or thresholds. Candidate pipelines are stored under `models/comparison_candidates/<dataset>/`; these do not replace serving artifacts.
+
+Outputs:
+- `reports/model-comparison.json` contains candidate status, parameters, class counts, hashes, split fingerprints, warnings, metrics, and runtimes.
+- `reports/figures/model-comparison.png` shows validation and test scores in separate panels per task, with prevalence references for binary tasks and validation leaders marked.
+- `docs/reports/model-comparison.md` summarizes per-task results and limitations.
+
+The current run completed every candidate. Validation leaders were linear SVM for legacy diabetes, random forest for legacy heart, logistic regression tied with random forest/XGBoost/linear SVM for legacy kidney, and XGBoost for each BRFSS task. The multiple perfect legacy kidney scores are an investigation signal on a small dataset, not evidence of expected generalization. Legacy input hashes differed from saved training configs during this comparison; interpret those fresh deterministic-split results separately from older legacy reports. BRFSS remains self-reported prior-diagnosis classification, not clinical or future-onset prediction.
+
+## 15. Additional Public Disease Benchmarks
+
+Preparation is implemented in `src/features/public_disease_benchmarks.py`. The sources are downloaded separately into `data/external/`; do not concatenate them with the legacy or BRFSS cohorts.
+
+Run cohort preparation after downloading the files listed in `docs/datasets/PUBLIC-DISEASE-BENCHMARKS.md`:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.features.public_disease_benchmarks
+```
+
+Prepared outputs are `data/processed/uci_liver.csv`, `uci_parkinsons.csv`, `uci_breast.csv`, and `nhanes_anemia.csv`. The source URL, citation/license, checksum, row count, target, and class counts are written to `reports/public-disease-dataset-preparation.json`.
+
+Tasks and targets:
+- `uci_liver`: UCI ILPD `Selector=1` -> liver disease; `Selector=2` -> no liver disease. The `Gender` feature uses categorical imputation and one-hot encoding.
+- `uci_parkinsons`: UCI voice-recording `status` target. `subject_id` is dropped as a predictor; train/validation/test and logistic CV are grouped so no subject's recordings cross partitions/folds.
+- `uci_breast`: WDBC `M` -> malignant and `B` -> benign. The UCI row ID is excluded from predictors; features are FNA-image measurements.
+- `nhanes_anemia`: NHANES 2021-2023 participants aged 20+ are labeled from CBC hemoglobin using WHO cutoffs (<13.0 g/dL male, <12.0 g/dL female); women aged 20-44 require an explicitly nonpregnant status. Hemoglobin is excluded from predictors because it defines the target. `_SURVEY_WEIGHT` is retained in the prepared CSV but excluded from features. Reported metrics are unweighted; survey strata, PSU, and weights are not used for population inference.
+
+Train and compare five model families across these tasks:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.compare_models --dataset public-benchmarks --candidate-dir models/public_benchmark_candidates --output reports/public-disease-model-comparison.json --markdown-output docs/reports/public-disease-model-comparison.md --chart-output reports/figures/public-disease-model-comparison.png
+```
+
+The full run completed all 20 candidate fits. Validation leaders were Random Forest for liver (validation/test PR-AUC 0.9026/0.8982), Logistic Regression for Parkinson's (1.0000/0.9426, tied with Linear SVM on validation), and Logistic Regression for WDBC (0.9939/0.9981) and NHANES anemia (0.9998/0.9979). These are dataset-specific results, not evidence of clinical utility or cross-population generalization. Parkinson's has only 195 recordings and the downloaded file contains 32 observed subject IDs despite UCI's page describing 31 participants. NHANES anemia is current-status classification from a derived threshold and correlated CBC measures, not future-risk prediction.
+
+Candidate artifacts are stored under `models/public_benchmark_candidates/`; existing serving artifacts are unchanged. Full dataset provenance and interpretations are in `docs/datasets/PUBLIC-DISEASE-BENCHMARKS.md` and `docs/reports/public-disease-model-comparison.md`.

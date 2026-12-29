@@ -8,16 +8,17 @@
     @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap");
 
     :root {
-      --bg: #f4f2ec;
-      --panel: #fffdf8;
-      --ink: #1f2930;
-      --muted: #5a666f;
-      --line: #d8d2c6;
-      --brand: #0d6b5f;
-      --brand-deep: #124a55;
-      --warning: #9f4e12;
-      --chip-bg: #eef8f6;
-      --chip-line: #b8ddd6;
+      --bg: #101816;
+      --panel: #1a2421;
+      --panel-raised: #222e29;
+      --ink: #edf4ef;
+      --muted: #a4b4aa;
+      --line: #35443d;
+      --brand: #63c9a6;
+      --brand-deep: #173d33;
+      --warning: #ffc080;
+      --chip-bg: #203b32;
+      --chip-line: #3f705c;
       --radius: 16px;
     }
 
@@ -30,8 +31,8 @@
       font-family: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 8% -5%, #d6efe8 0%, transparent 36%),
-        radial-gradient(circle at 94% 0%, #f4dfbf 0%, transparent 33%),
+        radial-gradient(circle at 8% -5%, rgba(54, 126, 101, 0.22) 0%, transparent 36%),
+        radial-gradient(circle at 94% 0%, rgba(147, 95, 60, 0.14) 0%, transparent 33%),
         var(--bg);
       line-height: 1.45;
     }
@@ -48,14 +49,14 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--panel);
-      box-shadow: 0 10px 28px rgba(22, 32, 39, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
       animation: rise 480ms ease both;
     }
 
     .hero {
       padding: 20px;
       background:
-        linear-gradient(132deg, rgba(18, 74, 85, 0.12), rgba(13, 107, 95, 0.08)),
+        linear-gradient(132deg, rgba(68, 163, 128, 0.16), rgba(184, 119, 73, 0.08)),
         var(--panel);
     }
 
@@ -68,7 +69,7 @@
     h1 {
       font-family: "Fraunces", Georgia, serif;
       font-size: clamp(1.4rem, 2.2vw, 2rem);
-      color: #143742;
+      color: #e5f5eb;
       letter-spacing: 0.01em;
     }
 
@@ -90,7 +91,7 @@
       border-radius: 999px;
       border: 1px solid var(--chip-line);
       background: var(--chip-bg);
-      color: #0f5a52;
+      color: #a8e8ca;
       font-size: 0.78rem;
       font-weight: 700;
     }
@@ -113,7 +114,7 @@
 
     .panel h2 {
       font-size: 1.05rem;
-      color: #173943;
+      color: #c8e8d7;
       margin-bottom: 10px;
     }
 
@@ -134,7 +135,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px;
-      background: #fffcf4;
+      background: var(--panel-raised);
     }
 
     .kpi .label {
@@ -146,7 +147,7 @@
       margin-top: 2px;
       font-size: 1.08rem;
       font-weight: 800;
-      color: #1b3943;
+      color: #eff9f2;
     }
 
     .metric-table {
@@ -163,9 +164,9 @@
     }
 
     .metric-table th {
-      color: #2c4047;
+      color: #d9e8de;
       font-weight: 700;
-      background: #f6f5ef;
+      background: #293731;
     }
 
     .inference-list {
@@ -177,7 +178,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px;
-      background: #ffffff;
+      background: var(--panel-raised);
     }
 
     .pred-head {
@@ -194,7 +195,7 @@
       border-radius: 999px;
       border: 1px solid var(--chip-line);
       background: var(--chip-bg);
-      color: #0f5a52;
+      color: #a8e8ca;
       font-size: 0.76rem;
       font-weight: 700;
     }
@@ -223,7 +224,7 @@
       border: 1px dashed var(--line);
       border-radius: 10px;
       padding: 9px;
-      background: #fcfbf8;
+      background: #1c2823;
     }
 
     .foot {
@@ -249,23 +250,25 @@
   <main class="wrap">
     <section class="hero">
       <h1>Disease Prediction Snapshot</h1>
-      <p class="subtitle">At-a-glance view of saved training metrics and sample predictions for diabetes, heart, and kidney datasets.</p>
+      <p class="subtitle">At-a-glance view of saved training metrics and sample predictions for legacy and BRFSS disease tasks.</p>
       <div class="badge-row" id="statusBadges"></div>
     </section>
 
     <section class="layout">
       <article class="panel">
         <h2>Training Summary</h2>
-        <p class="meta">Baseline logistic model metrics from report artifacts.</p>
+        <p class="meta">Validation/test metrics for selected BRFSS models and legacy baselines.</p>
         <div id="kpiGrid" class="kpis"></div>
         <table class="metric-table" aria-label="Dataset metrics">
           <thead>
             <tr>
               <th>Dataset</th>
+              <th>Model</th>
               <th>Task</th>
               <th>Rows</th>
-              <th>Val F1</th>
-              <th>Test F1</th>
+              <th>Val F1 (selected threshold)</th>
+              <th>Test F1 (0.5)</th>
+              <th>Test F1 (selected threshold)</th>
             </tr>
           </thead>
           <tbody id="metricsRows"></tbody>
@@ -286,9 +289,12 @@
     const fallback = {
       training: {
         datasets: [
-          { dataset: "diabetes", task_type: "binary", rows_used: 768, validation_f1: 0.6889, test_f1: 0.6750 },
-          { dataset: "heart", task_type: "multiclass", rows_used: 920, validation_f1: 0.4031, test_f1: 0.3712 },
-          { dataset: "kidney", task_type: "binary", rows_used: 200, validation_f1: 0.9565, test_f1: 1.0000 }
+          { dataset: "brfss_diabetes", model_family: "hist_gradient_boosting_access_features_sigmoid_calibrated", task_type: "binary", rows_used: 441934, validation_f1: 0.4644, test_f1: 0.4593, default_test_f1: 0.1849, selected_test_f1: 0.4593 },
+          { dataset: "brfss_heart", model_family: "hist_gradient_boosting_access_features_sigmoid_calibrated", task_type: "binary", rows_used: 452464, validation_f1: 0.3882, test_f1: 0.3958, default_test_f1: 0.0501, selected_test_f1: 0.3958 },
+          { dataset: "brfss_kidney", model_family: "hist_gradient_boosting_access_features_sigmoid_calibrated", task_type: "binary", rows_used: 455691, validation_f1: 0.2521, test_f1: 0.2599, default_test_f1: 0.0000, selected_test_f1: 0.2599 },
+          { dataset: "diabetes", model_family: "logistic_regression", task_type: "binary", rows_used: 768, validation_f1: 0.6889, default_test_f1: 0.6750, test_f1: 0.6750, selected_test_f1: 0.6750 },
+          { dataset: "heart", model_family: "logistic_regression", task_type: "multiclass", rows_used: 920, validation_f1: 0.4031, default_test_f1: 0.3712, test_f1: 0.3712, selected_test_f1: 0.3712 },
+          { dataset: "kidney", model_family: "logistic_regression", task_type: "binary", rows_used: 200, validation_f1: 0.9565, default_test_f1: 1.0000, test_f1: 1.0000, selected_test_f1: 1.0000 }
         ]
       },
       inference: {
@@ -403,7 +409,7 @@
 
       const kpis = [
         ["Datasets", String(datasets.length)],
-        ["Rows", String(totalRows)],
+        ["Rows across tasks", totalRows.toLocaleString()],
         ["Avg Val F1", score(avgValF1)],
         ["Avg Test F1", score(avgTestF1)]
       ];
@@ -416,12 +422,19 @@
       });
 
       datasets.forEach((item) => {
+        const modelLabel = item.model_family === "hist_gradient_boosting_access_features_sigmoid_calibrated"
+          ? "HistGB + access + calibrated"
+          : item.model_family === "hist_gradient_boosting"
+            ? "HistGradientBoosting"
+            : "Logistic regression";
         const tr = document.createElement("tr");
         tr.innerHTML = "<td>" + (item.dataset || "n/a") + "</td>"
+          + "<td>" + modelLabel + "</td>"
           + "<td>" + (item.task_type || "n/a") + "</td>"
           + "<td>" + (item.rows_used ?? "n/a") + "</td>"
           + "<td>" + score(item.validation_f1) + "</td>"
-          + "<td>" + score(item.test_f1) + "</td>";
+          + "<td>" + score(item.default_test_f1 ?? item.test_f1) + "</td>"
+          + "<td>" + score(item.selected_test_f1 ?? item.test_f1) + "</td>";
         rows.appendChild(tr);
       });
     }

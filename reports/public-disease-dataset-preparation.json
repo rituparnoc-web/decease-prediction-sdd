@@ -1,0 +1,195 @@
+{
+  "sources": {
+    "uci_liver": {
+      "filename": "uci_ilpd_225.zip",
+      "url": "https://archive.ics.uci.edu/static/public/225/ilpd+indian+liver+patient+dataset.zip",
+      "member": "Indian Liver Patient Dataset (ILPD).csv",
+      "citation": "UCI Machine Learning Repository, ILPD, DOI 10.24432/C5D02C",
+      "license": "CC BY 4.0 (as stated by UCI)",
+      "sha256": "60e18fbfe7f84daf58c178ea280ba5fe8db7e2507aabce01b57425b3b822cf0b",
+      "bytes": 23931
+    },
+    "uci_parkinsons": {
+      "filename": "uci_parkinsons_174.zip",
+      "url": "https://archive.ics.uci.edu/static/public/174/parkinsons.zip",
+      "member": "parkinsons.data",
+      "citation": "UCI Machine Learning Repository, Parkinsons, DOI 10.24432/C59C74",
+      "license": "CC BY 4.0 (as stated by UCI)",
+      "sha256": "9baccfbcdac15d6d9347b37c2a352fb31d65c52e367df5a47d7543a55c75b0ab",
+      "bytes": 304171
+    },
+    "uci_breast": {
+      "filename": "uci_wdbc_17.zip",
+      "url": "https://archive.ics.uci.edu/static/public/17/breast+cancer+wisconsin+diagnostic.zip",
+      "member": "wdbc.data",
+      "citation": "UCI Machine Learning Repository, Breast Cancer Wisconsin (Diagnostic), DOI 10.24432/C5DW2B",
+      "license": "CC BY 4.0 (as stated by UCI)",
+      "sha256": "bc154869ef13f753f9e2b5a17e248cfe1ba4b6721db7c4da9f4880e40b05d3af",
+      "bytes": 51284
+    },
+    "demographics": {
+      "filename": "nhanes_2021_2023_DEMO_L.xpt",
+      "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.xpt",
+      "sha256": "ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23",
+      "bytes": 2582160
+    },
+    "complete_blood_count": {
+      "filename": "nhanes_2021_2023_CBC_L.xpt",
+      "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/CBC_L.xpt",
+      "sha256": "4405da2a5899dcd11e3ef4dbec0b4d2fca6d736a3efa7a85afee668baa95923f",
+      "bytes": 1609840
+    }
+  },
+  "targets": {
+    "uci_liver": "UCI Selector 1 (liver disease) => 1; Selector 2 => 0.",
+    "uci_parkinsons": "UCI status: 1 Parkinson's; 0 healthy. Repeated recordings grouped by subject_id.",
+    "uci_breast": "WDBC diagnosis M (malignant) => 1; B (benign) => 0.",
+    "nhanes_anemia": "NHANES 2021-2023 adults aged 20+ with CBC hemoglobin; WHO adult cutoffs <13.0 g/dL for males and <12.0 g/dL for females. Exclude women aged 20-44 unless NHANES pregnancy status is explicitly not pregnant. This is a threshold-derived cross-sectional label, not a future anemia prediction."
+  },
+  "datasets": {
+    "uci_liver": {
+      "output_file": "data\\processed\\uci_liver.csv",
+      "rows": 583,
+      "columns": [
+        "Age",
+        "Gender",
+        "Total_Bilirubin",
+        "Direct_Bilirubin",
+        "Alkaline_Phosphotase",
+        "Alamine_Aminotransferase",
+        "Aspartate_Aminotransferase",
+        "Total_Proteins",
+        "Albumin",
+        "Albumin_and_Globulin_Ratio",
+        "liver_disease"
+      ],
+      "target": "liver_disease",
+      "class_counts": {
+        "0": 167,
+        "1": 416
+      },
+      "missing_cells": 4,
+      "subject_groups": null
+    },
+    "uci_parkinsons": {
+      "output_file": "data\\processed\\uci_parkinsons.csv",
+      "rows": 195,
+      "columns": [
+        "MDVP:Fo(Hz)",
+        "MDVP:Fhi(Hz)",
+        "MDVP:Flo(Hz)",
+        "MDVP:Jitter(%)",
+        "MDVP:Jitter(Abs)",
+        "MDVP:RAP",
+        "MDVP:PPQ",
+        "Jitter:DDP",
+        "MDVP:Shimmer",
+        "MDVP:Shimmer(dB)",
+        "Shimmer:APQ3",
+        "Shimmer:APQ5",
+        "MDVP:APQ",
+        "Shimmer:DDA",
+        "NHR",
+        "HNR",
+        "status",
+        "RPDE",
+        "DFA",
+        "spread1",
+        "spread2",
+        "D2",
+        "PPE",
+        "subject_id"
+      ],
+      "target": "status",
+      "class_counts": {
+        "0": 48,
+        "1": 147
+      },
+      "missing_cells": 0,
+      "subject_groups": 32
+    },
+    "uci_breast": {
+      "output_file": "data\\processed\\uci_breast.csv",
+      "rows": 569,
+      "columns": [
+        "id",
+        "radius_mean",
+        "texture_mean",
+        "perimeter_mean",
+        "area_mean",
+        "smoothness_mean",
+        "compactness_mean",
+        "concavity_mean",
+        "concave_points_mean",
+        "symmetry_mean",
+        "fractal_dimension_mean",
+        "radius_se",
+        "texture_se",
+        "perimeter_se",
+        "area_se",
+        "smoothness_se",
+        "compactness_se",
+        "concavity_se",
+        "concave_points_se",
+        "symmetry_se",
+        "fractal_dimension_se",
+        "radius_worst",
+        "texture_worst",
+        "perimeter_worst",
+        "area_worst",
+        "smoothness_worst",
+        "compactness_worst",
+        "concavity_worst",
+        "concave_points_worst",
+        "symmetry_worst",
+        "fractal_dimension_worst",
+        "malignant"
+      ],
+      "target": "malignant",
+      "class_counts": {
+        "0": 357,
+        "1": 212
+      },
+      "missing_cells": 0,
+      "subject_groups": null
+    },
+    "nhanes_anemia": {
+      "output_file": "data\\processed\\nhanes_anemia.csv",
+      "rows": 5710,
+      "columns": [
+        "RIDAGEYR",
+        "RIAGENDR",
+        "RIDRETH3",
+        "LBXWBCSI",
+        "LBXLYPCT",
+        "LBXMOPCT",
+        "LBXNEPCT",
+        "LBXEOPCT",
+        "LBXBAPCT",
+        "LBDLYMNO",
+        "LBDMONO",
+        "LBDNENO",
+        "LBDEONO",
+        "LBDBANO",
+        "LBXRBCSI",
+        "LBXHCT",
+        "LBXMCVSI",
+        "LBXMC",
+        "LBXMCHSI",
+        "LBXRDW",
+        "LBXPLTSI",
+        "LBXMPSI",
+        "LBXNRBC",
+        "_SURVEY_WEIGHT",
+        "anemia"
+      ],
+      "target": "anemia",
+      "class_counts": {
+        "0": 5098,
+        "1": 612
+      },
+      "missing_cells": 110,
+      "subject_groups": null
+    }
+  }
+}

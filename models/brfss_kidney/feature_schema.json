@@ -1,0 +1,28 @@
+{
+  "feature_columns": [
+    "_AGE80",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "_BMI5",
+    "GENHLTH",
+    "EXERANY2",
+    "_SMOKER3",
+    "SEXVAR",
+    "EDUCA",
+    "INCOME3",
+    "EMPLOY1",
+    "_RACE",
+    "PERSDOC3",
+    "MEDCOST1",
+    "CHECKUP1"
+  ],
+  "dropped_columns": [
+    "target",
+    "_LLCPWT"
+  ],
+  "dropped_column_reasons": {
+    "target": "target column",
+    "_LLCPWT": "survey weight; retained for analysis, not a predictive feature"
+  },
+  "target_column": "target"
+}

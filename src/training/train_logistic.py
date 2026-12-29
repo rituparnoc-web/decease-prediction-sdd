@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from src.training.config import DATASET_CONFIGS
+from src.training.config import BRFSS_DATASET_NAMES, DATASET_CONFIGS, LEGACY_DATASET_NAMES
 from src.training.logistic_baseline import TrainingSettings, train_datasets
 
 
@@ -11,8 +11,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset",
         default="all",
-        choices=["all", *DATASET_CONFIGS.keys()],
-        help="Dataset to train. Use 'all' to train all configured datasets.",
+        choices=["all", "brfss-all", *DATASET_CONFIGS.keys()],
+        help="Dataset to train. 'all' keeps the original three datasets; use 'brfss-all' for the three BRFSS tasks.",
     )
     parser.add_argument(
         "--data-dir",
@@ -32,7 +32,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    datasets = list(DATASET_CONFIGS.keys()) if args.dataset == "all" else [args.dataset]
+    if args.dataset == "all":
+        datasets = list(LEGACY_DATASET_NAMES)
+    elif args.dataset == "brfss-all":
+        datasets = list(BRFSS_DATASET_NAMES)
+    else:
+        datasets = [args.dataset]
 
     settings = TrainingSettings(random_state=args.random_state, max_iter=args.max_iter)
     result = train_datasets(

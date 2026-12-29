@@ -1,0 +1,254 @@
+{
+  "task_type": "binary",
+  "model_family": "hist_gradient_boosting_access_features_sigmoid_calibrated",
+  "best_params": {
+    "learning_rate": 0.1,
+    "max_iter": 150,
+    "max_leaf_nodes": 15,
+    "l2_regularization": 1.0
+  },
+  "validation": {
+    "f1": 0.04768371812283084,
+    "precision": 0.572463768115942,
+    "recall": 0.02487797197291765,
+    "confusion_matrix": [
+      [
+        61401,
+        118
+      ],
+      [
+        6193,
+        158
+      ]
+    ],
+    "roc_auc": 0.8277321525165053,
+    "pr_auc": 0.3257558779462698,
+    "brier_score": 0.07246419229898984
+  },
+  "test": {
+    "f1": 0.05009052504526252,
+    "precision": 0.5971223021582733,
+    "recall": 0.02614173228346457,
+    "confusion_matrix": [
+      [
+        61408,
+        112
+      ],
+      [
+        6184,
+        166
+      ]
+    ],
+    "roc_auc": 0.8334167839918906,
+    "pr_auc": 0.33220009065461814,
+    "brier_score": 0.07194650535461715
+  },
+  "threshold_analysis": {
+    "default_threshold": 0.5,
+    "selected": {
+      "threshold": 0.19664839566370437,
+      "selection_rule": "maximize validation F1; choose the highest threshold among ties",
+      "validation": {
+        "threshold": 0.19664839566370437,
+        "f1": 0.38822806723627634,
+        "precision": 0.3007961232260298,
+        "recall": 0.5473153834041883,
+        "confusion_matrix": [
+          [
+            53439,
+            8080
+          ],
+          [
+            2875,
+            3476
+          ]
+        ]
+      },
+      "test": {
+        "threshold": 0.19664839566370437,
+        "f1": 0.3957612939208031,
+        "precision": 0.3063903281519862,
+        "recall": 0.5587401574803149,
+        "confusion_matrix": [
+          [
+            53488,
+            8032
+          ],
+          [
+            2802,
+            3548
+          ]
+        ]
+      }
+    },
+    "precision_oriented_candidate": {
+      "threshold": 0.21499565622317035,
+      "validation_recall_floor": 0.5,
+      "selection_rule": "maximize precision subject to validation recall >= 0.50",
+      "validation_metrics": {
+        "threshold": 0.21499565622317035,
+        "f1": 0.38443381952429945,
+        "precision": 0.3122296500196618,
+        "recall": 0.500078727759408,
+        "confusion_matrix": [
+          [
+            54523,
+            6996
+          ],
+          [
+            3175,
+            3176
+          ]
+        ]
+      },
+      "test_metrics": {
+        "threshold": 0.21499565622317035,
+        "f1": 0.3944407677035076,
+        "precision": 0.31915100769155874,
+        "recall": 0.5162204724409449,
+        "confusion_matrix": [
+          [
+            54527,
+            6993
+          ],
+          [
+            3072,
+            3278
+          ]
+        ]
+      },
+      "validation": {
+        "threshold": 0.21499565622317035,
+        "f1": 0.38443381952429945,
+        "precision": 0.3122296500196618,
+        "recall": 0.500078727759408,
+        "confusion_matrix": [
+          [
+            54523,
+            6996
+          ],
+          [
+            3175,
+            3176
+          ]
+        ]
+      },
+      "test": {
+        "threshold": 0.21499565622317035,
+        "f1": 0.3944407677035076,
+        "precision": 0.31915100769155874,
+        "recall": 0.5162204724409449,
+        "confusion_matrix": [
+          [
+            54527,
+            6993
+          ],
+          [
+            3072,
+            3278
+          ]
+        ]
+      }
+    }
+  },
+  "dataset_rows": 452464,
+  "rows_used": 452464,
+  "calibration": {
+    "method": "sigmoid",
+    "cross_validation_folds": 3,
+    "fit_partition": "training only",
+    "training_seconds": 18.629,
+    "uncalibrated_validation_brier": 0.17590635267084706,
+    "calibrated_validation_brier": 0.07246419229898984,
+    "uncalibrated_test_brier": 0.17481980847708795,
+    "calibrated_test_brier": 0.07194650535461715,
+    "promoted": true
+  },
+  "test_confidence_intervals": {
+    "method": "stratified respondent bootstrap; not survey-design based",
+    "replicates": 200,
+    "confidence_level": 0.95,
+    "metrics": {
+      "pr_auc": {
+        "lower": 0.32437469277615305,
+        "upper": 0.3448867096231806
+      },
+      "roc_auc": {
+        "lower": 0.8296190112619416,
+        "upper": 0.8379312236018247
+      },
+      "f1": {
+        "lower": 0.38927991332235923,
+        "upper": 0.4036943175515846
+      },
+      "precision": {
+        "lower": 0.301003694046615,
+        "upper": 0.31351138455114125
+      },
+      "recall": {
+        "lower": 0.5473937007874017,
+        "upper": 0.5713464566929134
+      },
+      "brier_score": {
+        "lower": 0.07134653506603258,
+        "upper": 0.07236500224492265
+      }
+    }
+  },
+  "test_subgroup_metrics": {
+    "sex": {
+      "male": {
+        "rows": 32209,
+        "positive_count": 3705,
+        "positive_prevalence": 0.11502996057002701,
+        "f1": 0.4300903774587985,
+        "precision": 0.32014246141669966,
+        "recall": 0.6550607287449393,
+        "roc_auc": 0.8324239456128609,
+        "pr_auc": 0.36960085095203266
+      },
+      "female": {
+        "rows": 35661,
+        "positive_count": 2645,
+        "positive_prevalence": 0.07417066262864193,
+        "f1": 0.3374473208910295,
+        "precision": 0.280320080020005,
+        "recall": 0.4238185255198488,
+        "roc_auc": 0.8247439003051966,
+        "pr_auc": 0.2723912013881463
+      }
+    },
+    "age_band": {
+      "18-44": {
+        "rows": 20816,
+        "positive_count": 301,
+        "positive_prevalence": 0.014460030745580324,
+        "f1": 0.0453257790368272,
+        "precision": 0.15384615384615385,
+        "recall": 0.026578073089700997,
+        "roc_auc": 0.8007234800239351,
+        "pr_auc": 0.0799506710954224
+      },
+      "45-64": {
+        "rows": 21591,
+        "positive_count": 1600,
+        "positive_prevalence": 0.07410495113704785,
+        "f1": 0.3203125,
+        "precision": 0.27455357142857145,
+        "recall": 0.384375,
+        "roc_auc": 0.7977656976889601,
+        "pr_auc": 0.23419002579543252
+      },
+      "65+": {
+        "rows": 25463,
+        "positive_count": 4449,
+        "positive_prevalence": 0.17472410949220438,
+        "f1": 0.42585717405547063,
+        "precision": 0.31492248062015504,
+        "recall": 0.6574511126095752,
+        "roc_auc": 0.7421023441692738,
+        "pr_auc": 0.3727572712220256
+      }
+    }
+  }
+}
