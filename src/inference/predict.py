@@ -170,11 +170,8 @@ def _infer_feature_types(pipeline: Any, dataset_name: str, feature_columns: list
         return numeric, categorical
 
     numeric.clear()
-    for name, _transformer, cols in preprocessor.transformers:
-        if isinstance(cols, str):
-            cols_list = [cols]
-        else:
-            cols_list = list(cols)
+    for name, _, cols in preprocessor.transformers:
+        cols_list = [cols] if isinstance(cols, str) else list(cols)
 
         if name == "num":
             numeric.update(cols_list)
@@ -216,9 +213,7 @@ def _is_missing(value: Any) -> bool:
         return True
     if isinstance(value, float) and np.isnan(value):
         return True
-    if isinstance(value, str) and value.strip() == "":
-        return True
-    return False
+    return isinstance(value, str) and value.strip() == ""
 
 
 def _coerce_numeric(value: Any) -> float | None:
@@ -293,7 +288,7 @@ def validate_input_record(
     if missing_required:
         errors.append(f"Missing required columns: {missing_required}")
 
-    extra_columns = sorted([column for column in record.keys() if column not in required])
+    extra_columns = sorted(column for column in record if column not in required)
     if extra_columns:
         warnings.append(f"Ignoring extra input columns not used by the model: {extra_columns}")
 
@@ -317,11 +312,10 @@ def validate_input_record(
                 )
 
             known_values = known_categorical_values.get(column)
-            if known_values:
-                if not any(np.isclose(coerced, known, atol=1e-8) for known in known_values):
-                    warnings.append(
-                        f"{column}: value {coerced} not observed in encoded training data categories."
-                    )
+            if known_values and not any(np.isclose(coerced, known, atol=1e-8) for known in known_values):
+                warnings.append(
+                    f"{column}: value {coerced} not observed in encoded training data categories."
+                )
 
             normalized[column] = float(coerced)
             continue

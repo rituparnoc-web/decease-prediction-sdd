@@ -35,7 +35,6 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -52,8 +51,6 @@ from src.training.config import (
     get_input_path,
 )
 from src.training.logistic_baseline import (
-    HEART_CATEGORICAL_CANDIDATES,
-    HEART_NUMERIC_CANDIDATES,
     TrainingSettings,
     _assert_no_target_proxy_features,
     _build_pipeline as _build_logistic_pipeline,

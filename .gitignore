@@ -8,9 +8,12 @@ __pycache__/
 venv/
 env/
 ENV/
+.tox/
+.nox/
 
 # Test and coverage outputs
 .pytest_cache/
+.hypothesis/
 .coverage
 .coverage.*
 htmlcov/
@@ -19,6 +22,8 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .pyre/
+.pytype/
+.dmypy.json
 
 # Packaging / build outputs
 build/
@@ -32,6 +37,8 @@ dist/
 # Local environment files
 .env
 .env.*
+!.env.example
+!.env.*.example
 *.local
 
 # OS/editor noise

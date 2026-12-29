@@ -439,21 +439,6 @@ def _split_train_validation_test(
         y_remaining.iloc[test_indices],
     )
 
-    return Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            (
-                "model",
-                LogisticRegression(
-                    max_iter=max_iter,
-                    class_weight="balanced",
-                    solver="lbfgs",
-                ),
-            ),
-        ]
-    )
-
 
 def _fit_model(
     dataset_name: str,
@@ -755,7 +740,8 @@ def train_datasets(
     models_dir: Path,
     settings: TrainingSettings,
 ) -> dict[str, Any]:
-    results = []
-    for dataset_name in dataset_names:
-        results.append(train_one_dataset(dataset_name, data_dir, models_dir, settings))
+    results = [
+        train_one_dataset(dataset_name, data_dir, models_dir, settings)
+        for dataset_name in dataset_names
+    ]
     return {"results": results}

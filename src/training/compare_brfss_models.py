@@ -248,7 +248,6 @@ def _bootstrap_test_intervals(
         prediction = probabilities >= threshold
         true_positive = float(positive_multiplicity[prediction].sum())
         false_positive = float(negative_multiplicity[prediction].sum())
-        false_negative = positive_total - true_positive
         precision_value = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
         recall_value = true_positive / positive_total if positive_total else 0.0
         f1_value = (
@@ -671,9 +670,7 @@ def compare_dataset(
         }
         winner = f"{winner}_sigmoid_calibrated"
 
-    evaluation_X_validation = X_val_expanded if selected_model_family == "hist_gradient_boosting_access_features" else X_val
     evaluation_X_test = X_test_expanded if selected_model_family == "hist_gradient_boosting_access_features" else X_test
-    final_validation_probabilities = selected_pipeline.predict_proba(evaluation_X_validation)[:, 1]
     final_test_probabilities = selected_pipeline.predict_proba(evaluation_X_test)[:, 1]
     final_selected_threshold = selected_result["validation_selected_threshold"]["threshold"]
     uncertainty = _bootstrap_test_intervals(
