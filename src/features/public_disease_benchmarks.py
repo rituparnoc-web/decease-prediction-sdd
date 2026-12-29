@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import zipfile
 from pathlib import Path
@@ -10,6 +9,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from src.file_utils import sha256_file as _sha256
 
 
 UCI_SOURCES = {
@@ -102,14 +103,6 @@ NHANES_FEATURE_COLUMNS = (
     "LBXMPSI",
     "LBXNRBC",
 )
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _read_zip_csv(path: Path, member: str, header: int | None = None) -> pd.DataFrame:

@@ -1,17 +1,24 @@
+import json
+from argparse import Namespace
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
+import src.training.compare_brfss_models as brfss_comparison
 from src.features.brfss_2024 import BRFSS_EXTENDED_FEATURES, prepare_brfss_cohorts
 from src.inference.predict import _infer_feature_types, _resolve_model_path
 from src.training.config import BRFSS_CATEGORICAL_FEATURES, BRFSS_DATASET_NAMES, DATASET_CONFIGS, LEGACY_DATASET_NAMES
 from src.training.logistic_baseline import (
+    TrainingSettings,
     _build_features_and_target,
     _build_pipeline,
     _select_brfss_thresholds,
 )
 from src.training.compare_brfss_models import (
     _bootstrap_test_intervals,
-    _evaluate_survey_weighted_model,
+    _evaluate_survey_weighted_test,
+    _evaluate_survey_weighted_validation,
     _test_subgroup_metrics,
 )
 from src.training.validate_brfss_external import evaluate_frozen_predictions
@@ -139,7 +146,7 @@ def test_inference_resolves_promoted_pipeline_and_legacy_fallback(tmp_path) -> N
     assert fallback == default_path
 
 
-def test_weighted_evaluation_reports_weighted_metrics_and_calibration() -> None:
+def test_weighted_validation_selection_precedes_test_evaluation() -> None:
     from sklearn.linear_model import LogisticRegression
 
     X = pd.DataFrame({"feature": [-4, -3, 3, 4, -2, -1, 2, 5]})
@@ -147,19 +154,25 @@ def test_weighted_evaluation_reports_weighted_metrics_and_calibration() -> None:
     model = LogisticRegression().fit(X, y)
     weights = pd.Series([1.0, 1.0, 2.0, 2.0, 1.0, 1.0, 2.0, 2.0])
 
-    result = _evaluate_survey_weighted_model(
+    validation = _evaluate_survey_weighted_validation(
         model,
         X.iloc[:4],
         y.iloc[:4],
         weights.iloc[:4],
+    )
+
+    assert "test_weighted" not in validation
+    assert "weighted_threshold_test" not in validation
+    test, _probabilities = _evaluate_survey_weighted_test(
+        model,
         X.iloc[4:],
         y.iloc[4:],
         weights.iloc[4:],
+        validation,
     )
-
-    assert "pr_auc" in result["test_weighted"]
-    assert len(result["test_calibration_survey_weighted"]) > 0
-    assert "weighted_threshold_test" in result
+    assert "pr_auc" in test["test_weighted"]
+    assert len(test["test_calibration_survey_weighted"]) > 0
+    assert "weighted_threshold_test" in test
 
 
 def test_external_year_evaluation_applies_frozen_threshold_without_selection() -> None:
@@ -197,3 +210,92 @@ def test_bootstrap_intervals_and_subgroup_metrics() -> None:
     assert set(subgroups) == {"sex", "age_band"}
     assert subgroups["sex"]["male"]["rows"] == 4
     assert subgroups["age_band"]["65+"]["rows"] == 2
+
+
+def test_brfss_comparison_loads_shared_source_once(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    args = Namespace(
+        data_dir=str(tmp_path / "data"),
+        models_dir=str(tmp_path / "models"),
+        source_file=str(tmp_path / "source.parquet"),
+        output=str(tmp_path / "reports" / "comparison.json"),
+        markdown_output=str(tmp_path / "docs" / "comparison.md"),
+    )
+    inputs = brfss_comparison.BRFSSComparisonInputs(
+        expanded_features=pd.DataFrame(),
+        expanded_cohorts={},
+    )
+    loaded_paths = []
+    received_inputs = []
+
+    def load_inputs(path: Path):
+        loaded_paths.append(path)
+        return inputs
+
+    def compare_dataset(
+        _dataset_name: str,
+        _data_dir: Path,
+        _models_dir: Path,
+        _source_path: Path,
+        comparison_inputs: brfss_comparison.BRFSSComparisonInputs,
+    ):
+        received_inputs.append(comparison_inputs)
+        return {"dataset": "test"}
+
+    monkeypatch.setattr(brfss_comparison, "parse_args", lambda: args)
+    monkeypatch.setattr(brfss_comparison, "BRFSS_DATASET_NAMES", ("one", "two", "three"))
+    monkeypatch.setattr(brfss_comparison, "_load_comparison_inputs", load_inputs)
+    monkeypatch.setattr(brfss_comparison, "compare_dataset", compare_dataset)
+    monkeypatch.setattr(brfss_comparison, "build_markdown_report", lambda _results: "report")
+
+    brfss_comparison.main()
+
+    assert loaded_paths == [Path(args.source_file)]
+    assert received_inputs == [inputs, inputs, inputs]
+
+
+def test_brfss_split_loader_reuses_preloaded_csv_frame(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    data_dir = tmp_path / "data"
+    models_dir = tmp_path / "models"
+    model_dir = models_dir / "brfss_diabetes"
+    data_dir.mkdir()
+    model_dir.mkdir(parents=True)
+    frame = pd.DataFrame(
+        {
+            "feature_a": np.arange(120, dtype=float),
+            "_LLCPWT": np.ones(120),
+            "target": np.tile([0, 1], 60),
+        }
+    )
+    frame.to_csv(data_dir / "brfss_diabetes.csv", index=False)
+    settings = TrainingSettings(c_grid=(0.1, 1.0), cv_max_folds=3)
+    config = {
+        "settings": {**settings.__dict__, "c_grid": list(settings.c_grid)},
+        "input_sha256": brfss_comparison.sha256_file(data_dir / "brfss_diabetes.csv"),
+        "split_index_sha256": {
+            "train": "known",
+            "validation": "known",
+            "test": "known",
+        },
+    }
+    (model_dir / "train_config.json").write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.setattr(brfss_comparison, "_index_sha256", lambda _index: "known")
+
+    def unexpected_csv_read(*_args, **_kwargs):
+        raise AssertionError("The provided DataFrame should be reused instead of rereading the CSV.")
+
+    monkeypatch.setattr(brfss_comparison.pd, "read_csv", unexpected_csv_read)
+
+    splits = brfss_comparison._load_splits(
+        "brfss_diabetes",
+        data_dir,
+        models_dir,
+        frame=frame,
+    )
+
+    assert len(splits[0]) + len(splits[2]) + len(splits[4]) == len(frame)

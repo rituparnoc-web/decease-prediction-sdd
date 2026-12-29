@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -7,6 +6,8 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+from src.file_utils import sha256_file
 
 
 BRFSS_NUMERIC_FEATURES = ("_AGE80", "PHYSHLTH", "MENTHLTH", "_BMI5")
@@ -369,13 +370,13 @@ def run_pipeline(
     json_report_path: Path,
     figures_dir: Path,
 ) -> dict[str, Any]:
-    raw_frame = pd.read_parquet(input_path, columns=list(BRFSS_INPUT_COLUMNS))
-    source_sha256 = hashlib.sha256(input_path.read_bytes()).hexdigest()
+    source_sha256 = sha256_file(input_path)
     if source_sha256 != BRFSS_SOURCE_SHA256:
         raise ValueError(
             "BRFSS source checksum did not match the pinned release. "
             f"Expected {BRFSS_SOURCE_SHA256}, got {source_sha256}."
         )
+    raw_frame = pd.read_parquet(input_path, columns=list(BRFSS_INPUT_COLUMNS))
     features, cohorts = prepare_brfss_cohorts(raw_frame)
 
     processed_dir.mkdir(parents=True, exist_ok=True)

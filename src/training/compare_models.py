@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import time
@@ -41,6 +40,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
 from xgboost import XGBClassifier
 
+from src.file_utils import sha256_file as _sha256_file
 from src.training.config import (
     BRFSS_CATEGORICAL_FEATURES,
     BRFSS_DATASET_NAMES,
@@ -102,10 +102,6 @@ class TaskSplits:
     groups_validation: pd.Series | None
     groups_test: pd.Series | None
     metadata: dict[str, Any]
-
-
-def _sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _load_task_splits(dataset_name: str, data_dir: Path, models_dir: Path) -> TaskSplits:
@@ -534,24 +530,17 @@ def _multiclass_split_metrics(
     }
 
 
-def _evaluate_candidate(model: Any, splits: TaskSplits) -> dict[str, Any]:
+def _evaluate_candidate_validation(model: Any, splits: TaskSplits) -> dict[str, Any]:
     if splits.task_type == "binary":
         validation_scores, validation_probabilities = _continuous_scores(
             model, splits.X_validation, "binary"
         )
         threshold, threshold_rule = _best_f1_threshold(splits.y_validation, validation_scores)
-        test_scores, test_probabilities = _continuous_scores(model, splits.X_test, "binary")
         return {
             "validation": _binary_split_metrics(
                 splits.y_validation,
                 validation_scores,
                 validation_probabilities,
-                threshold,
-            ),
-            "test": _binary_split_metrics(
-                splits.y_test,
-                test_scores,
-                test_probabilities,
                 threshold,
             ),
             "selected_threshold": threshold,
@@ -562,20 +551,35 @@ def _evaluate_candidate(model: Any, splits: TaskSplits) -> dict[str, Any]:
 
     validation_predictions = np.asarray(model.predict(splits.X_validation))
     validation_scores, _ = _continuous_scores(model, splits.X_validation, "multiclass")
-    test_predictions = np.asarray(model.predict(splits.X_test))
-    test_scores, _ = _continuous_scores(model, splits.X_test, "multiclass")
     validation_metrics = _multiclass_split_metrics(
         model, splits.y_validation, validation_predictions, validation_scores
     )
-    test_metrics = _multiclass_split_metrics(model, splits.y_test, test_predictions, test_scores)
     return {
         "validation": validation_metrics,
-        "test": test_metrics,
         "selected_threshold": None,
         "threshold_selection_rule": None,
         "selection_metric": "validation macro F1",
         "validation_selection_score": validation_metrics["macro_f1"],
     }
+
+
+def _evaluate_candidate_test(
+    model: Any,
+    splits: TaskSplits,
+    validation_metrics: dict[str, Any],
+) -> dict[str, Any]:
+    if splits.task_type == "binary":
+        test_scores, test_probabilities = _continuous_scores(model, splits.X_test, "binary")
+        return _binary_split_metrics(
+            splits.y_test,
+            test_scores,
+            test_probabilities,
+            validation_metrics["selected_threshold"],
+        )
+
+    test_predictions = np.asarray(model.predict(splits.X_test))
+    test_scores, _ = _continuous_scores(model, splits.X_test, "multiclass")
+    return _multiclass_split_metrics(model, splits.y_test, test_predictions, test_scores)
 
 
 def _candidate_names(dataset_name: str) -> tuple[str, ...]:
@@ -661,15 +665,17 @@ def compare_one_dataset(
 ) -> dict[str, Any]:
     splits = _load_task_splits(dataset_name, data_dir, models_dir)
     candidate_results: dict[str, dict[str, Any]] = {}
+    fitted_models: dict[str, Any] = {}
     artifact_dir = candidate_dir / dataset_name
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
     for model_name in _candidate_names(dataset_name):
         try:
             model, parameters, fit_seconds, fit_warnings = _fit_candidate(dataset_name, model_name, splits)
-            metrics = _evaluate_candidate(model, splits)
+            metrics = _evaluate_candidate_validation(model, splits)
             artifact_path = artifact_dir / f"{model_name}.joblib"
             joblib.dump(model, artifact_path)
+            fitted_models[model_name] = model
             candidate_results[model_name] = {
                 "status": "completed",
                 "parameters": parameters,
@@ -684,13 +690,30 @@ def compare_one_dataset(
                 "error": f"{type(error).__name__}: {error}",
             }
 
+    selected_model = _select_winner(candidate_results, splits.task_type)
+    if selected_model is not None:
+        for model_name, model_result in candidate_results.items():
+            if model_result.get("status") != "completed":
+                continue
+            try:
+                model_result["metrics"]["test"] = _evaluate_candidate_test(
+                    fitted_models[model_name],
+                    splits,
+                    model_result["metrics"],
+                )
+                model_result["test_status"] = "completed"
+            except Exception as error:
+                model_result["test_status"] = "failed"
+                model_result["test_error"] = f"{type(error).__name__}: {error}"
+
     return {
         "dataset": dataset_name,
         "task_type": splits.task_type,
         "selection_metric": "validation PR-AUC" if splits.task_type == "binary" else "validation macro F1",
-        "selected_model": _select_winner(candidate_results, splits.task_type),
+        "selected_model": selected_model,
         "validation_tied_models": _top_validation_models(candidate_results, splits.task_type),
         "primary_metric": _primary_metric(splits.task_type),
+        "test_evaluation": "after validation-based model selection; test metrics are descriptive only",
         "metadata": splits.metadata,
         "models": candidate_results,
     }
@@ -784,7 +807,7 @@ def build_markdown_report(
     lines = [
         "# Model Family Comparison",
         "",
-        "Candidates are selected independently for each task using validation PR-AUC (binary) or validation macro F1 (multiclass). Test results are reported after selection and were not used to select a model or threshold.",
+        "Candidates are selected independently for each task using validation PR-AUC (binary) or validation macro F1 (multiclass). Test results are shown separately and do not determine model or threshold selection.",
         "",
         "BRFSS results describe classification of self-reported prior diagnoses, not prospective disease onset or clinical diagnosis. The NHANES anemia task uses a threshold-derived cross-sectional label. Each task is reported separately; metrics are not pooled across datasets.",
         "Public dataset sources, target rules, and limitations are documented in [PUBLIC-DISEASE-BENCHMARKS.md](../datasets/PUBLIC-DISEASE-BENCHMARKS.md).",
@@ -815,7 +838,7 @@ def build_markdown_report(
                 continue
             metrics = model_result["metrics"]
             validation = metrics["validation"]
-            test = metrics["test"]
+            test = metrics.get("test", {})
             test_accuracy = test.get("accuracy")
             if task["task_type"] == "binary":
                 test_accuracy = test.get("at_selected_threshold", {}).get("accuracy")
@@ -824,6 +847,9 @@ def build_markdown_report(
                 f"{test.get(metric, float('nan')):.4f} | {test_accuracy if test_accuracy is not None else float('nan'):.4f} | "
                 f"{model_result['training_seconds']:.3f} |"
             )
+            if model_result.get("test_status") == "failed":
+                lines.append("")
+                lines.append(f"Test evaluation failure: `{model_result.get('test_error', 'unknown error')}`")
         lines.append("")
         tied_models = task.get("validation_tied_models", [])
         if len(tied_models) > 1:
@@ -836,6 +862,7 @@ def build_markdown_report(
                 for name, model_result in task["models"].items()
                 if model_result.get("status") == "completed"
                 and model_result["metrics"]["validation"].get("pr_auc") == 1.0
+                and model_result.get("test_status") == "completed"
                 and model_result["metrics"]["test"].get("pr_auc") == 1.0
             ]
             if perfect_models:
@@ -894,6 +921,7 @@ def run_comparison(
             "binary": "validation PR-AUC",
             "multiclass": "validation macro F1",
             "test_set_used_for_selection": False,
+            "test_evaluation": "performed after per-task validation-based model selection",
         },
         "results": results,
     }

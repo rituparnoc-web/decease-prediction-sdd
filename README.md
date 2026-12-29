@@ -197,12 +197,12 @@ From CSV file (batch):
 	--output reports/heart-predictions.json
 ```
 
-BRFSS inference accepts the same 12 prepared predictors, for example:
+BRFSS inference uses the selected serving model's 15-feature schema. Include the three access and checkup features (`PERSDOC3`, `MEDCOST1`, and `CHECKUP1`) along with the 12 baseline predictors:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.inference.predict `
 	--dataset brfss_diabetes `
-	--input-json '{"_AGE80":50,"PHYSHLTH":0,"MENTHLTH":0,"_BMI5":26.0,"GENHLTH":2,"EXERANY2":1,"_SMOKER3":4,"SEXVAR":2,"EDUCA":6,"INCOME3":8,"EMPLOY1":1,"_RACE":1}'
+	--input-json '{"_AGE80":50,"PHYSHLTH":0,"MENTHLTH":0,"_BMI5":26.0,"GENHLTH":2,"EXERANY2":1,"_SMOKER3":4,"SEXVAR":2,"EDUCA":6,"INCOME3":8,"EMPLOY1":1,"_RACE":1,"PERSDOC3":1,"MEDCOST1":2,"CHECKUP1":1}'
 ```
 
 ## Lightweight Preview UI

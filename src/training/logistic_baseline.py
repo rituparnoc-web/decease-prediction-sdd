@@ -28,6 +28,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from src.file_utils import sha256_file
 from src.training.config import (
     BRFSS_CATEGORICAL_FEATURES,
     BRFSS_DATASET_NAMES,
@@ -703,7 +704,7 @@ def train_one_dataset(
         {
             "dataset": dataset_name,
             "input_file": config.input_file,
-            "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
+            "input_sha256": sha256_file(input_path),
             "settings": {
                 **asdict(settings),
                 "c_grid": list(settings.c_grid),

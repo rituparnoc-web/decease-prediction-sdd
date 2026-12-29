@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -17,6 +16,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
+from src.file_utils import sha256_file
 from src.features.brfss_2024 import (
     BRFSS_EXTENDED_FEATURES,
     BRFSS_INPUT_COLUMNS,
@@ -101,8 +101,8 @@ def validate_external_year(
     source_path: Path,
     models_dir: Path,
 ) -> dict[str, Any]:
+    source_sha256 = sha256_file(source_path)
     raw_frame = pd.read_parquet(source_path, columns=list(BRFSS_INPUT_COLUMNS))
-    source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
     features, cohorts = prepare_brfss_cohorts(raw_frame, feature_columns=BRFSS_EXTENDED_FEATURES)
     results: dict[str, Any] = {}
 

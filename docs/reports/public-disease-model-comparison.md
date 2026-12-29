@@ -1,6 +1,6 @@
 # Model Family Comparison
 
-Candidates are selected independently for each task using validation PR-AUC (binary) or validation macro F1 (multiclass). Test results are reported after selection and were not used to select a model or threshold.
+Candidates are selected independently for each task using validation PR-AUC (binary) or validation macro F1 (multiclass). Test results are shown separately and do not determine model or threshold selection.
 
 BRFSS results describe classification of self-reported prior diagnoses, not prospective disease onset or clinical diagnosis. The NHANES anemia task uses a threshold-derived cross-sectional label. Each task is reported separately; metrics are not pooled across datasets.
 Public dataset sources, target rules, and limitations are documented in [PUBLIC-DISEASE-BENCHMARKS.md](../datasets/PUBLIC-DISEASE-BENCHMARKS.md).

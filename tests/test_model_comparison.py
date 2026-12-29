@@ -3,9 +3,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.training.compare_models import (
     MODEL_NAMES,
+    TaskSplits,
     _build_candidate,
     _feature_types,
     _load_task_splits,
@@ -13,6 +15,7 @@ from src.training.compare_models import (
     _top_validation_models,
     build_markdown_report,
     build_comparison_chart,
+    compare_one_dataset,
 )
 from src.training.logistic_baseline import TrainingSettings
 
@@ -90,6 +93,72 @@ def test_model_winner_uses_validation_not_test_metrics() -> None:
 
     assert _select_winner(candidates, "binary") == "validation_winner"
     assert _top_validation_models(candidates, "binary") == ["validation_winner"]
+
+
+def test_candidate_test_evaluation_occurs_after_validation_selection(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.training.compare_models as comparison
+
+    frame = pd.DataFrame({"feature": [0, 1]})
+    target = pd.Series([0, 1])
+    splits = TaskSplits(
+        dataset_name="diabetes",
+        task_type="binary",
+        X_train=frame,
+        y_train=target,
+        X_validation=frame,
+        y_validation=target,
+        X_test=frame,
+        y_test=target,
+        groups_train=None,
+        groups_validation=None,
+        groups_test=None,
+        metadata={},
+    )
+    events: list[str] = []
+
+    class Candidate:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    def fit_candidate(_dataset: str, model_name: str, _splits: TaskSplits):
+        events.append(f"fit:{model_name}")
+        return Candidate(model_name), {}, 0.01, []
+
+    def evaluate_validation(model: Candidate, _splits: TaskSplits):
+        events.append(f"validation:{model.name}")
+        return {
+            "validation": {"pr_auc": 0.8 if model.name == "second" else 0.7},
+            "selected_threshold": 0.5,
+        }
+
+    def evaluate_test(model: Candidate, _splits: TaskSplits, _metrics: dict):
+        events.append(f"test:{model.name}")
+        return {"pr_auc": 0.1}
+
+    select_winner = comparison._select_winner
+
+    def select_and_record(models: dict, task_type: str):
+        events.append("select")
+        return select_winner(models, task_type)
+
+    monkeypatch.setattr(comparison, "_load_task_splits", lambda *_args: splits)
+    monkeypatch.setattr(comparison, "_candidate_names", lambda _name: ("first", "second"))
+    monkeypatch.setattr(comparison, "_fit_candidate", fit_candidate)
+    monkeypatch.setattr(comparison, "_evaluate_candidate_validation", evaluate_validation)
+    monkeypatch.setattr(comparison, "_evaluate_candidate_test", evaluate_test)
+    monkeypatch.setattr(comparison, "_select_winner", select_and_record)
+    monkeypatch.setattr(comparison.joblib, "dump", lambda *_args: None)
+
+    result = compare_one_dataset("diabetes", tmp_path, tmp_path, tmp_path / "candidates")
+
+    selection_index = events.index("select")
+    assert result["selected_model"] == "second"
+    assert all(event.startswith(("fit:", "validation:")) for event in events[:selection_index])
+    assert all(event.startswith("test:") for event in events[selection_index + 1 : selection_index + 3])
+    assert result["test_evaluation"].startswith("after validation-based model selection")
 
 
 def test_tied_validation_leaders_are_reported() -> None:

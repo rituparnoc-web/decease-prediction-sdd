@@ -1,7 +1,7 @@
 # Disease Prediction Data Preparation Specification
 
 ### Execution Summary
-Run order in notebooks/01_eda/dataset_preprocessing.ipynb:
+Logical workflow order in notebooks/01_eda/dataset_preprocessing.ipynb (the scaling cell appears before the split cells in notebook order, so run it only after the split and cleanup objects exist):
 1. Token standardization cell -> writes data/processed/*_token_standardized.csv
 2. Label encoding cell -> writes data/processed/*_encoded.csv
 3. Split cell -> creates splits for diabetes, heart, kidney
@@ -9,7 +9,7 @@ Run order in notebooks/01_eda/dataset_preprocessing.ipynb:
 5. Feature scaling cell -> creates scaled_splits for diabetes, heart, kidney
 6. Optional kidney diagnostics cell -> confirms dropped target-missing rows
 
-Use cleaned_splits for training data preparation and scaled_splits for scale-sensitive models.
+Use cleaned_splits for notebook-level exploration. scaled_splits is produced by fitting StandardScaler to the complete cleaned dataset and is exploratory only; do not use it as final-model training input. Final training must split first and fit preprocessing inside the training pipeline/folds.
 
 ## 1. Objective
 Build a reproducible preprocessing workflow for three disease prediction datasets:
@@ -137,7 +137,7 @@ Observed diagnostic result:
 - Dropped kidney indices: [0, 1]
 - Rows were effectively all-NaN records
 
-### Step 10: Feature scaling for all datasets
+### Step 10: Exploratory feature scaling for all datasets
 Feature scaling is applied with sklearn StandardScaler in a loop over all available datasets.
 
 Implementation details:
@@ -147,6 +147,8 @@ Implementation details:
 	- column name equals id
 	- column name ends with _id
 - Dataframe reconstruction preserves original column order while avoiding dtype-assignment conflicts
+
+This notebook cell fits each scaler on all rows available in its source split. Its `scaled_splits` output is for exploration and diagnostics, not final model training or held-out evaluation. For final modeling, create train/validation/test partitions first and fit imputers, encoders, scalers, and other learned transforms only on training data or training folds; apply the fitted transforms to validation and test data. The reusable training implementation follows this pipeline-based rule.
 
 In-memory outputs per dataset:
 - scaled_splits[dataset_name]['X'] -> scaled feature dataframe
@@ -159,7 +161,7 @@ Observed result from execution:
 - diabetes scaled successfully
 - heart scaled successfully (id excluded)
 - kidney scaled successfully
-- scaled column means are approximately 0 and standard deviations are approximately 1
+- eligible nonconstant exploratory scaled columns have means approximately 0 and standard deviations approximately 1; these outputs are not final-model inputs
 
 ## 6. Artifacts Produced
 
@@ -178,18 +180,14 @@ Observed result from execution:
 - data/processed/heart_disease_uci_encoded.csv
 
 ## 7. Current Assumptions
-- Encoded datasets are the primary inputs for training.
-- cleaned_splits should be used for model training to avoid missing targets.
-- scaled_splits should be used for models that require standardized feature scales.
-- Label encoding is acceptable for current baseline modeling; one-hot encoding may be preferred for some model families.
+- Encoded datasets are the configured legacy baseline inputs; the training code validates and removes rows with missing targets before splitting.
+- Use cleaned_splits for notebook exploration after missing-target cleanup.
+- scaled_splits reflects full-data notebook scaling and is exploratory only; final training uses train-fitted pipeline transformations.
+- Notebook label encoding supports legacy preparation; training pipelines apply dataset-aware transformations, including one-hot encoding for nominal categorical features.
 
-## 8. Recommended Next Steps
-1. Add stratified train/validation/test splitting per dataset.
-2. Fit scalers on training splits only, then transform validation/test splits to prevent leakage.
-3. Persist label encoders per dataset/column for inference-time consistency.
-4. Persist fitted scalers (or preprocessing pipelines) per dataset for inference-time consistency.
-5. Add baseline model training and evaluation notebooks/scripts for all three diseases.
-6. Add data validation checks (schema, allowed values, missing thresholds).
+## 8. Modeling Boundary
+
+Model training, evaluation, and inference are implemented in `src/training/` and `src/inference/`; this notebook specification describes legacy exploratory preparation. The training pipelines fit imputation, scaling, and categorical transformations on training partitions/folds and persist them with the estimator. Do not separately encode or scale held-out modeling data using transformations learned from the full notebook dataset. See `AGENTS.md` for current evaluation, leakage, and artifact safeguards.
 
 ## 9. Quick Execution Checklist
 Use this checklist when rerunning the pipeline in the notebook.
@@ -206,13 +204,13 @@ Use this checklist when rerunning the pipeline in the notebook.
 6. Run feature scaling cell.
 	- Expected in-memory object: scaled_splits
 7. Optional: run kidney dropped-row diagnostics cell.
-8. Use cleaned_splits and/or scaled_splits depending on model requirements.
+8. Use `cleaned_splits` for notebook exploration and `scaled_splits` for diagnostics only. Final modeling uses training-partition-fitted pipeline transformations.
 
-## 10. Success Criteria
+## 10. Notebook Success Criteria
 - All three encoded files exist under data/processed.
 - splits contains keys: diabetes, heart, kidney.
 - cleaned_splits contains keys: diabetes, heart, kidney.
-- scaled_splits contains keys: diabetes, heart, kidney.
+- scaled_splits contains keys: diabetes, heart, kidney for notebook exploration only.
 - Kidney cleanup drops only clearly invalid rows (currently 2 all-NaN target rows).
 - Heart dataset excludes id from scaling while preserving column order.
 

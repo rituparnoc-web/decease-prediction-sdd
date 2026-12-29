@@ -144,7 +144,7 @@ def build_markdown_report(summary: dict[str, Any]) -> str:
                 [
                     "## BRFSS Threshold Results",
                     "",
-                    "The first table uses each model's default 0.5 threshold. The selected threshold maximizes validation F1; test results are reported once using that frozen threshold. The precision-oriented candidate maximizes precision subject to validation recall >= 0.50.",
+                    "The first table reports F1 at the configured serving threshold: BRFSS uses its validation-selected threshold, while legacy logistic baselines use the estimator's default decision rule. The separate test_f1 (0.5) column shows the BRFSS test result at a 0.5 probability threshold. ROC-AUC and PR-AUC are threshold-free. BRFSS thresholds are selected on validation data and then frozen for test reporting; the precision-oriented candidate maximizes precision subject to validation recall >= 0.50.",
                     "",
                     "| dataset | selected threshold | test F1 | test precision | test recall | precision candidate threshold | candidate test precision | candidate test recall |",
                     "|---|---:|---:|---:|---:|---:|---:|---:|",

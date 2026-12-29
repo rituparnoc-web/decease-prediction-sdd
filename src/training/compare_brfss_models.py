@@ -1,7 +1,7 @@
 import argparse
-import hashlib
 import json
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +25,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+from src.file_utils import sha256_file
 from src.features.brfss_2024 import (
     BRFSS_ACCESS_FEATURES,
     BRFSS_EXTENDED_FEATURES,
@@ -43,10 +44,32 @@ from src.training.logistic_baseline import (
 )
 
 
+@dataclass(frozen=True)
+class BRFSSComparisonInputs:
+    expanded_features: pd.DataFrame
+    expanded_cohorts: dict[str, pd.DataFrame]
+
+
+def _load_comparison_inputs(source_path: Path) -> BRFSSComparisonInputs:
+    source_sha256 = sha256_file(source_path)
+    if source_sha256 != BRFSS_SOURCE_SHA256:
+        raise ValueError(
+            f"BRFSS source file does not match the pinned 2024 release: {source_sha256}."
+        )
+
+    raw_frame = pd.read_parquet(source_path, columns=list(BRFSS_INPUT_COLUMNS))
+    expanded_features, expanded_cohorts = prepare_brfss_cohorts(
+        raw_frame,
+        feature_columns=BRFSS_EXTENDED_FEATURES,
+    )
+    return BRFSSComparisonInputs(expanded_features, expanded_cohorts)
+
+
 def _load_splits(
     dataset_name: str,
     data_dir: Path,
     models_dir: Path,
+    frame: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.Series, pd.DataFrame, pd.Series, TrainingSettings]:
     model_dir = models_dir / dataset_name
     config = json.loads((model_dir / "train_config.json").read_text(encoding="utf-8"))
@@ -55,14 +78,15 @@ def _load_splits(
     settings = TrainingSettings(**settings_values)
 
     input_path = get_input_path(data_dir, dataset_name)
-    input_sha256 = hashlib.sha256(input_path.read_bytes()).hexdigest()
+    input_sha256 = sha256_file(input_path)
     if input_sha256 != config.get("input_sha256"):
         raise ValueError(
             f"Prepared input for {dataset_name} does not match its saved training config. "
             "Regenerate the baseline model/config before comparing models."
         )
 
-    frame = pd.read_csv(input_path)
+    if frame is None:
+        frame = pd.read_csv(input_path)
     X_all, y_all, _, _ = _build_features_and_target(frame, DATASET_CONFIGS[dataset_name].target_column, dataset_name)
     X_train, X_temp, y_train, y_temp = train_test_split(
         X_all,
@@ -141,11 +165,8 @@ def _evaluate_model(
     model: Any,
     X_validation: pd.DataFrame,
     y_validation: pd.Series,
-    X_test: pd.DataFrame,
-    y_test: pd.Series,
 ) -> dict[str, Any]:
     validation_probabilities = model.predict_proba(X_validation)[:, 1]
-    test_probabilities = model.predict_proba(X_test)[:, 1]
     thresholds = _select_brfss_thresholds(y_validation, validation_probabilities)
 
     def summarize(y_true: pd.Series, probabilities: np.ndarray) -> dict[str, float]:
@@ -160,18 +181,15 @@ def _evaluate_model(
             "confusion_matrix_at_0_5": confusion_matrix(y_true, default_predictions).tolist(),
         }
 
-    selected_threshold = thresholds["selected"]["threshold"]
     precision_threshold = thresholds["precision_oriented_candidate"]["threshold"]
     return {
         "validation": summarize(y_validation, validation_probabilities),
-        "test": summarize(y_test, test_probabilities),
         "validation_selected_threshold": thresholds["selected"],
         "selected_threshold_validation_metrics": _binary_metrics_at_threshold(
             y_validation,
             validation_probabilities,
             thresholds["selected"]["threshold"],
         ),
-        "selected_threshold_test_metrics": _binary_metrics_at_threshold(y_test, test_probabilities, selected_threshold),
         "precision_oriented_candidate": {
             **thresholds["precision_oriented_candidate"],
             "validation_metrics": _binary_metrics_at_threshold(
@@ -179,9 +197,49 @@ def _evaluate_model(
                 validation_probabilities,
                 precision_threshold,
             ),
-            "test_metrics": _binary_metrics_at_threshold(y_test, test_probabilities, precision_threshold),
         },
     }
+
+
+def _evaluate_model_test(
+    model: Any,
+    X_test: pd.DataFrame,
+    y_test: pd.Series,
+    validation_metrics: dict[str, Any],
+) -> tuple[dict[str, Any], np.ndarray]:
+    probabilities = model.predict_proba(X_test)[:, 1]
+    thresholds = validation_metrics["validation_selected_threshold"]
+    precision_threshold = validation_metrics["precision_oriented_candidate"]["threshold"]
+
+    default_predictions = probabilities >= 0.5
+    test_metrics = {
+        "roc_auc": float(roc_auc_score(y_test, probabilities)),
+        "pr_auc": float(average_precision_score(y_test, probabilities)),
+        "brier_score": float(brier_score_loss(y_test, probabilities)),
+        "f1_at_0_5": float(f1_score(y_test, default_predictions, zero_division=0)),
+        "precision_at_0_5": float(precision_score(y_test, default_predictions, zero_division=0)),
+        "recall_at_0_5": float(recall_score(y_test, default_predictions, zero_division=0)),
+        "confusion_matrix_at_0_5": confusion_matrix(y_test, default_predictions).tolist(),
+    }
+    return (
+        {
+            "test": test_metrics,
+            "selected_threshold_test_metrics": _binary_metrics_at_threshold(
+                y_test,
+                probabilities,
+                thresholds["threshold"],
+            ),
+            "precision_oriented_candidate": {
+                **validation_metrics["precision_oriented_candidate"],
+                "test_metrics": _binary_metrics_at_threshold(
+                    y_test,
+                    probabilities,
+                    precision_threshold,
+                ),
+            },
+        },
+        probabilities,
+    )
 
 
 def _bootstrap_test_intervals(
@@ -322,46 +380,42 @@ def _test_subgroup_metrics(
     return output
 
 
-def _evaluate_survey_weighted_model(
+def _calibration_bins(
+    y_true: pd.Series,
+    probabilities: np.ndarray,
+    sample_weights: np.ndarray | None,
+    bins: int = 10,
+) -> list[dict[str, float | int]]:
+    frame = pd.DataFrame(
+        {
+            "target": y_true.to_numpy(dtype=float),
+            "probability": probabilities,
+            "weight": np.ones(len(y_true)) if sample_weights is None else sample_weights,
+        }
+    )
+    frame["bin"] = pd.qcut(frame["probability"], q=bins, labels=False, duplicates="drop")
+    rows = []
+    for _, group in frame.groupby("bin", observed=True):
+        weights = group["weight"].to_numpy(dtype=float)
+        rows.append(
+            {
+                "records": int(len(group)),
+                "mean_predicted_probability": float(np.average(group["probability"], weights=weights)),
+                "observed_positive_rate": float(np.average(group["target"], weights=weights)),
+                "weight_sum": float(weights.sum()),
+            }
+        )
+    return rows
+
+
+def _evaluate_survey_weighted_validation(
     model: Pipeline,
     X_validation: pd.DataFrame,
     y_validation: pd.Series,
     validation_weights: pd.Series,
-    X_test: pd.DataFrame,
-    y_test: pd.Series,
-    test_weights: pd.Series,
 ) -> dict[str, Any]:
     validation_probabilities = model.predict_proba(X_validation)[:, 1]
-    test_probabilities = model.predict_proba(X_test)[:, 1]
     validation_weight_values = validation_weights.to_numpy(dtype=float)
-    test_weight_values = test_weights.to_numpy(dtype=float)
-
-    def calibration_bins(
-        y_true: pd.Series,
-        probabilities: np.ndarray,
-        sample_weights: np.ndarray | None,
-        bins: int = 10,
-    ) -> list[dict[str, float | int]]:
-        frame = pd.DataFrame(
-            {
-                "target": y_true.to_numpy(dtype=float),
-                "probability": probabilities,
-                "weight": np.ones(len(y_true)) if sample_weights is None else sample_weights,
-            }
-        )
-        frame["bin"] = pd.qcut(frame["probability"], q=bins, labels=False, duplicates="drop")
-        rows = []
-        for _, group in frame.groupby("bin", observed=True):
-            weights = group["weight"].to_numpy(dtype=float)
-            rows.append(
-                {
-                    "records": int(len(group)),
-                    "mean_predicted_probability": float(np.average(group["probability"], weights=weights)),
-                    "observed_positive_rate": float(np.average(group["target"], weights=weights)),
-                    "weight_sum": float(weights.sum()),
-                }
-            )
-        return rows
 
     from sklearn.metrics import precision_recall_curve
 
@@ -399,18 +453,12 @@ def _evaluate_survey_weighted_model(
         }
 
     val_default = metrics(y_validation, validation_probabilities, None, 0.5)
-    test_default_unweighted = metrics(y_test, test_probabilities, None, 0.5)
-    test_default_weighted = metrics(y_test, test_probabilities, test_weight_values, 0.5)
     return {
         "validation_weighted_pr_auc": float(
             average_precision_score(y_validation, validation_probabilities, sample_weight=validation_weight_values)
         ),
         "validation_unweighted": val_default,
         "validation_weighted": metrics(y_validation, validation_probabilities, validation_weight_values, 0.5),
-        "test_unweighted": test_default_unweighted,
-        "test_weighted": test_default_weighted,
-        "test_calibration_unweighted": calibration_bins(y_test, test_probabilities, None),
-        "test_calibration_survey_weighted": calibration_bins(y_test, test_probabilities, test_weight_values),
         "weighted_selected_threshold": selected_threshold,
         "weighted_threshold_validation": metrics(
             y_validation,
@@ -418,20 +466,65 @@ def _evaluate_survey_weighted_model(
             validation_weight_values,
             selected_threshold,
         ),
-        "weighted_threshold_test": metrics(
-            y_test,
-            test_probabilities,
-            test_weight_values,
-            selected_threshold,
-        ),
         "precision_oriented_threshold": precision_threshold,
-        "precision_oriented_threshold_test_weighted": metrics(
-            y_test,
-            test_probabilities,
-            test_weight_values,
-            precision_threshold,
-        ),
     }
+
+
+def _evaluate_survey_weighted_test(
+    model: Pipeline,
+    X_test: pd.DataFrame,
+    y_test: pd.Series,
+    test_weights: pd.Series,
+    validation_metrics: dict[str, Any],
+) -> tuple[dict[str, Any], np.ndarray]:
+    probabilities = model.predict_proba(X_test)[:, 1]
+    test_weight_values = test_weights.to_numpy(dtype=float)
+
+    def metrics(
+        y_true: pd.Series,
+        scores: np.ndarray,
+        sample_weights: np.ndarray | None,
+        threshold: float,
+    ) -> dict[str, Any]:
+        predictions = scores >= threshold
+        return {
+            "threshold": float(threshold),
+            "roc_auc": float(roc_auc_score(y_true, scores, sample_weight=sample_weights)),
+            "pr_auc": float(average_precision_score(y_true, scores, sample_weight=sample_weights)),
+            "brier_score": float(brier_score_loss(y_true, scores, sample_weight=sample_weights)),
+            "f1": float(f1_score(y_true, predictions, sample_weight=sample_weights, zero_division=0)),
+            "precision": float(precision_score(y_true, predictions, sample_weight=sample_weights, zero_division=0)),
+            "recall": float(recall_score(y_true, predictions, sample_weight=sample_weights, zero_division=0)),
+            "confusion_matrix": confusion_matrix(y_true, predictions, sample_weight=sample_weights).tolist(),
+        }
+
+    selected_threshold = validation_metrics["weighted_selected_threshold"]
+    precision_threshold = validation_metrics["precision_oriented_threshold"]
+    return (
+        {
+            "test_unweighted": metrics(y_test, probabilities, None, 0.5),
+            "test_weighted": metrics(y_test, probabilities, test_weight_values, 0.5),
+            "test_calibration_unweighted": _calibration_bins(y_test, probabilities, None),
+            "test_calibration_survey_weighted": _calibration_bins(
+                y_test,
+                probabilities,
+                test_weight_values,
+            ),
+            "weighted_threshold_test": metrics(
+                y_test,
+                probabilities,
+                test_weight_values,
+                selected_threshold,
+            ),
+            "precision_oriented_threshold_test_weighted": metrics(
+                y_test,
+                probabilities,
+                test_weight_values,
+                precision_threshold,
+            ),
+        },
+        probabilities,
+    )
 
 
 def compare_dataset(
@@ -439,13 +532,17 @@ def compare_dataset(
     data_dir: Path,
     models_dir: Path,
     source_path: Path,
+    comparison_inputs: BRFSSComparisonInputs | None = None,
 ) -> dict[str, Any]:
+    if comparison_inputs is None:
+        comparison_inputs = _load_comparison_inputs(source_path)
+    prepared_frame = pd.read_csv(get_input_path(data_dir, dataset_name))
     X_train, y_train, X_val, y_val, X_test, y_test, settings = _load_splits(
         dataset_name,
         data_dir,
         models_dir,
+        frame=prepared_frame,
     )
-    prepared_frame = pd.read_csv(get_input_path(data_dir, dataset_name))
     _, y_all, _, _ = _build_features_and_target(
         prepared_frame,
         DATASET_CONFIGS[dataset_name].target_column,
@@ -454,7 +551,6 @@ def compare_dataset(
     all_weights = pd.to_numeric(prepared_frame.loc[y_all.index, "_LLCPWT"], errors="coerce")
     train_weights = all_weights.loc[X_train.index]
     validation_weights = all_weights.loc[X_val.index]
-    test_weights = all_weights.loc[X_test.index]
 
     logistic_started = time.perf_counter()
     logistic_search = _fit_model(
@@ -472,16 +568,8 @@ def compare_dataset(
     tree_model.fit(X_train, y_train)
     tree_seconds = time.perf_counter() - tree_started
 
-    source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
-    if source_sha256 != BRFSS_SOURCE_SHA256:
-        raise ValueError(
-            f"BRFSS source file does not match the pinned 2024 release: {source_sha256}."
-        )
-    raw_frame = pd.read_parquet(source_path, columns=list(BRFSS_INPUT_COLUMNS))
-    expanded_features, expanded_cohorts = prepare_brfss_cohorts(
-        raw_frame,
-        feature_columns=BRFSS_EXTENDED_FEATURES,
-    )
+    expanded_features = comparison_inputs.expanded_features
+    expanded_cohorts = comparison_inputs.expanded_cohorts
     expanded_cohort = expanded_cohorts[dataset_name]
     expanded_X = expanded_cohort.drop(columns=["target", "_LLCPWT"])
     expanded_y = expanded_cohort["target"]
@@ -517,15 +605,9 @@ def compare_dataset(
     )
     weighted_tree_seconds = time.perf_counter() - weighted_tree_started
 
-    logistic_metrics = _evaluate_model(logistic_search.best_estimator_, X_val, y_val, X_test, y_test)
-    tree_metrics = _evaluate_model(tree_model, X_val, y_val, X_test, y_test)
-    expanded_tree_metrics = _evaluate_model(
-        expanded_tree,
-        X_val_expanded,
-        y_val,
-        X_test_expanded,
-        y_test,
-    )
+    logistic_metrics = _evaluate_model(logistic_search.best_estimator_, X_val, y_val)
+    tree_metrics = _evaluate_model(tree_model, X_val, y_val)
+    expanded_tree_metrics = _evaluate_model(expanded_tree, X_val_expanded, y_val)
     models = {
         "logistic_regression": {
             **logistic_metrics,
@@ -555,14 +637,11 @@ def compare_dataset(
             "training_seconds": round(expanded_tree_seconds, 3),
         },
         "hist_gradient_boosting_survey_weighted": {
-            "evaluation": _evaluate_survey_weighted_model(
+            "evaluation": _evaluate_survey_weighted_validation(
                 weighted_tree,
                 X_val_expanded,
                 y_val,
                 validation_weights,
-                X_test_expanded,
-                y_test,
-                test_weights,
             ),
             "parameters": {
                 "learning_rate": 0.1,
@@ -628,19 +707,11 @@ def compare_dataset(
     if winner == "hist_gradient_boosting_access_features":
         calibrated_pipeline.fit(X_train_expanded, y_train)
         calibration_X_val = X_val_expanded
-        calibration_X_test = X_test_expanded
     else:
         calibrated_pipeline.fit(X_train, y_train)
         calibration_X_val = X_val
-        calibration_X_test = X_test
     calibration_seconds = time.perf_counter() - calibration_started
-    calibrated_metrics = _evaluate_model(
-        calibrated_pipeline,
-        calibration_X_val,
-        y_val,
-        calibration_X_test,
-        y_test,
-    )
+    calibrated_metrics = _evaluate_model(calibrated_pipeline, calibration_X_val, y_val)
     calibration_analysis = {
         "method": "sigmoid",
         "cross_validation_folds": 3,
@@ -648,8 +719,6 @@ def compare_dataset(
         "training_seconds": round(calibration_seconds, 3),
         "uncalibrated_validation_brier": selected_result["validation"]["brier_score"],
         "calibrated_validation_brier": calibrated_metrics["validation"]["brier_score"],
-        "uncalibrated_test_brier": selected_result["test"]["brier_score"],
-        "calibrated_test_brier": calibrated_metrics["test"]["brier_score"],
         "promoted": (
             calibrated_metrics["validation"]["brier_score"]
             < selected_result["validation"]["brier_score"]
@@ -662,16 +731,59 @@ def compare_dataset(
         selected_result = {
             **selected_result,
             "validation": calibrated_metrics["validation"],
-            "test": calibrated_metrics["test"],
             "validation_selected_threshold": calibrated_metrics["validation_selected_threshold"],
             "selected_threshold_validation_metrics": calibrated_metrics["selected_threshold_validation_metrics"],
-            "selected_threshold_test_metrics": calibrated_metrics["selected_threshold_test_metrics"],
             "precision_oriented_candidate": calibrated_metrics["precision_oriented_candidate"],
         }
         winner = f"{winner}_sigmoid_calibrated"
 
-    evaluation_X_test = X_test_expanded if selected_model_family == "hist_gradient_boosting_access_features" else X_test
-    final_test_probabilities = selected_pipeline.predict_proba(evaluation_X_test)[:, 1]
+    test_weights = all_weights.loc[X_test.index]
+    test_inputs = {
+        "logistic_regression": (logistic_search.best_estimator_, X_test, logistic_metrics),
+        "hist_gradient_boosting": (tree_model, X_test, tree_metrics),
+        "hist_gradient_boosting_access_features": (expanded_tree, X_test_expanded, expanded_tree_metrics),
+    }
+    test_probabilities: dict[str, np.ndarray] = {}
+    for model_name, (model, X_test_model, validation_metrics) in test_inputs.items():
+        test_metrics, probabilities = _evaluate_model_test(
+            model,
+            X_test_model,
+            y_test,
+            validation_metrics,
+        )
+        models[model_name].update(test_metrics)
+        test_probabilities[model_name] = probabilities
+
+    weighted_test_metrics, weighted_test_probabilities = _evaluate_survey_weighted_test(
+        weighted_tree,
+        X_test_expanded,
+        y_test,
+        test_weights,
+        models["hist_gradient_boosting_survey_weighted"]["evaluation"],
+    )
+    models["hist_gradient_boosting_survey_weighted"]["evaluation"].update(weighted_test_metrics)
+    test_probabilities["hist_gradient_boosting_survey_weighted"] = weighted_test_probabilities
+
+    calibrated_test_metrics, calibrated_test_probabilities = _evaluate_model_test(
+        calibrated_pipeline,
+        X_test_expanded if selected_model_family == "hist_gradient_boosting_access_features" else X_test,
+        y_test,
+        calibrated_metrics,
+    )
+    calibration_analysis["uncalibrated_test_brier"] = models[selected_model_family]["test"]["brier_score"]
+    calibration_analysis["calibrated_test_brier"] = calibrated_test_metrics["test"]["brier_score"]
+    if calibration_analysis["promoted"]:
+        selected_result.update(calibrated_test_metrics)
+        test_probabilities["selected"] = calibrated_test_probabilities
+    else:
+        test_probabilities["selected"] = test_probabilities[selected_model_family]
+
+    evaluation_X_test = (
+        X_test_expanded
+        if selected_model_family == "hist_gradient_boosting_access_features"
+        else X_test
+    )
+    final_test_probabilities = test_probabilities["selected"]
     final_selected_threshold = selected_result["validation_selected_threshold"]["threshold"]
     uncertainty = _bootstrap_test_intervals(
         y_test,
@@ -787,7 +899,7 @@ def build_markdown_report(results: list[dict[str, Any]]) -> str:
     lines = [
         "# BRFSS Model Comparison",
         "",
-        "Logistic regression and fixed HistGradientBoosting baselines were evaluated on matching training, validation, and test rows. The third model adds healthcare-access/checkup-recency variables. Validation PR-AUC selects the serving model; test metrics are reported only after fitting and are not used for selection.",
+        "Logistic regression and fixed HistGradientBoosting baselines were evaluated on matching training, validation, and test rows. The third model adds healthcare-access/checkup-recency variables. Validation PR-AUC selects the serving model and validation Brier determines calibration promotion; only after those decisions are fixed are test metrics calculated for reporting.",
         "",
         "Primary model comparisons are unweighted. A separate survey-weighted HistGradientBoosting candidate uses _LLCPWT for fitting and weighted validation/test metrics. Weighted metrics use respondent weights but do not account for full BRFSS complex-design variance. The dataset remains cross-sectional and self-reported.",
         "",
@@ -887,10 +999,15 @@ def main() -> None:
     data_dir = Path(args.data_dir)
     models_dir = Path(args.models_dir)
     source_path = Path(args.source_file)
-    results = [compare_dataset(name, data_dir, models_dir, source_path) for name in BRFSS_DATASET_NAMES]
+    comparison_inputs = _load_comparison_inputs(source_path)
+    results = [
+        compare_dataset(name, data_dir, models_dir, source_path, comparison_inputs)
+        for name in BRFSS_DATASET_NAMES
+    ]
     summary = {
         "primary_selection_metric": "validation PR-AUC",
         "test_set_used_for_selection": False,
+        "test_evaluation": "performed after model and calibration decisions based on validation data",
         "results": results,
     }
 
