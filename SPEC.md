@@ -414,3 +414,15 @@ precision, and evaluates only the frozen winner on test. Run artifacts include
 the split assignments, training-only stability results and conditional test
 intervals. See the [Phase 2B report](docs/reports/PHASE-2B-LIVER-EVALUATION-REPORT.md).
 Do not use the notebook's full-data scaling for model evaluation.
+
+## 17. Local Research Inference Playground
+
+A localhost-only web application (`app/services`, `app/api`, `app/web`; start with
+`scripts/start-playground.ps1` or `python -m app.api`) demonstrates inference with the
+six configured serving models. It adds no preprocessing, training, thresholds, or
+artifacts: it reuses `src/inference/predict.py`, builds forms from the saved
+`feature_schema.json` files, and serves only the legacy and BRFSS serving tasks.
+Public benchmark candidates and comparison leaders are not exposed. Submitted records
+are neither logged nor stored. Output is labelled a research model classification,
+not a clinical diagnosis. See [implementation report](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md)
+and [inference summary](docs/inference/INFERENCE-SUMMARY.md).

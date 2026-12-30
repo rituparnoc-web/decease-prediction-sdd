@@ -1,0 +1,21 @@
+# Local research playground API (python -m app.api). Installed on top of requirements-serving.txt.
+# Direct and transitive packages observed in the tested environment: CPython 3.14.3, Windows x86-64.
+# The saved-model dependency pins in requirements-serving.txt and requirements-research.txt are unchanged.
+-r requirements-serving.txt
+annotated-doc==0.0.7
+annotated-types==0.9.0
+anyio==4.14.1
+click==8.4.2
+colorama==0.4.6
+fastapi==0.170.5
+h11==0.16.0
+idna==3.18
+opentelemetry-api==1.46.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.11.2
+typing_extensions==4.15.0
+typing-inspection==0.4.5
+uvicorn==0.58.0
+# API tests only: starlette TestClient transport.
+httpx==0.28.1

@@ -19,7 +19,9 @@ and anemia benchmarks. These datasets are not a single combined cohort.
 - `models/<dataset>`: saved model pipeline, schema, metrics, and config.
 - `reports`: generated metric summaries.
 - `app/ui/preview.html`: lightweight HTML preview for training and inference outputs.
-- `tests`: training and inference tests.
+- `app/services`, `app/api`, `app/web`: local research inference playground (service layer, FastAPI API, React/TypeScript interface). See [Research Inference Playground](#research-inference-playground).
+- `scripts`: playground startup script and test-fixture exporter.
+- `tests`: training, inference, and playground API tests.
 
 ## Setup
 Use a virtual environment. The historical `requirements.txt` research pins
@@ -287,6 +289,24 @@ BRFSS inference uses the selected serving model's 15-feature schema. Include the
 	--dataset brfss_diabetes `
 	--input-json '{"_AGE80":50,"PHYSHLTH":0,"MENTHLTH":0,"_BMI5":26.0,"GENHLTH":2,"EXERANY2":1,"_SMOKER3":4,"SEXVAR":2,"EDUCA":6,"INCOME3":8,"EMPLOY1":1,"_RACE":1,"PERSDOC3":1,"MEDCOST1":2,"CHECKUP1":1}'
 ```
+
+## Research Inference Playground
+A local, research-only web interface over the six saved serving models (legacy diabetes, heart and kidney; BRFSS diabetes, heart/heart attack and kidney). It is a thin FastAPI layer over `src/inference/predict.py` plus a React/TypeScript interface; it does not retrain, promote or modify any model, dataset or schema. Forms are generated from each task's saved feature schema, BRFSS classes follow the validation-selected threshold, and nothing submitted is logged or stored. Public benchmark candidates are not served. Output is a research model classification, not a clinical diagnosis.
+
+Install the API dependencies once (on top of the serving environment) and start it:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
+.\scripts\start-playground.ps1 -OpenBrowser
+```
+
+The script builds the web interface when `app\web\dist` is missing (Node.js 20.19 or newer is required for that one-time build; use `-Rebuild` to force it) and serves everything at `http://127.0.0.1:8000/`. Use `-Port` to change the port. Equivalent manual start, after `npm ci` and `npm run build` inside `app\web`:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.api --port 8000
+```
+
+The server binds to localhost and rejects other `Host` headers. For development, `npm run dev` inside `app\web` serves the interface on port 5173 and proxies `/api` to port 8000. Frontend checks run from `app\web` (`npm test`, `npm run typecheck`, `npm run build`). `scripts/export_playground_fixtures.py --check` confirms the frontend test fixtures still match the live API. Details, verification results and limitations: [implementation report](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md).
 
 ## Lightweight Preview UI
 Open the static preview page to visualize saved training metrics and sample inference outputs:

@@ -19,7 +19,8 @@ Do not combine these cohorts as though they shared a population, schema, or outc
 - `src/inference/predict.py`: artifact-driven single-record and batch JSON/CSV prediction, schema checks, and warnings.
 - `models/`: saved baselines, selected models, schemas, configs, metrics, and isolated comparison candidates. `reports/` and `docs/` contain outputs, research documentation, plans, and reports.
 - `tests/`: automated tests for training, inference, BRFSS preparation and evaluation, and model comparison.
-- `app/ui/`: static report preview and interview-preparation pages. There is no implemented prediction API or interactive patient-input application; API, service, and integration work is future work.
+- `app/ui/`: static report preview and interview-preparation pages.
+- `app/services/`, `app/api/`, `app/web/`: local, localhost-only research inference playground (FastAPI over `src/inference/predict.py` plus a React/TypeScript interface) serving only the six configured serving models; see [README.md](README.md). Deployment, accounts, persistence of submitted records, and serving of candidate or public-benchmark models are not authorized and remain future work.
 
 The current legacy inference artifacts are logistic pipelines. BRFSS inference uses the configured `selected_pipeline.joblib`: currently sigmoid-calibrated, access-augmented HistGradientBoosting, with a validation-selected threshold and 15-feature schema. The CLI resolves the configured serving file, falling back to the logistic pipeline when no serving file is configured. Public benchmark comparison candidates are isolated under `models/public_benchmark_candidates/`; their presence or a dataset CLI selector alone does not establish a ready inference artifact.
 

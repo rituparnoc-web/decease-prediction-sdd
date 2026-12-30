@@ -95,6 +95,16 @@ Inline JSON inference:
 .\.venv\Scripts\python.exe -m src.inference.predict --dataset diabetes --input-json '{"Pregnancies":6,"Glucose":148,"BloodPressure":72,"SkinThickness":35,"Insulin":0,"BMI":33.6,"DiabetesPedigreeFunction":0.627,"Age":50}'
 ```
 
+## Local Research Playground API
+`python -m app.api` (or `scripts/start-playground.ps1`) serves a localhost-only FastAPI layer in `app/api` over a service layer in `app/services`; the React/TypeScript interface in `app/web` is built to `app/web/dist` and served by the same process. The service calls `run_prediction` from `src/inference/predict.py` and does not reimplement preprocessing, class mapping, probabilities, or the BRFSS threshold rule. Endpoints:
+- `GET /api/health`: service status and per-task artifact availability.
+- `GET /api/tasks`: the six serving tasks grouped by family (`legacy`, `brfss`).
+- `GET /api/tasks/{task_id}/schema`: feature order, types, categories, verified descriptions, and sample inputs, built from `feature_schema.json` and the dataset configuration.
+- `GET /api/tasks/{task_id}/metadata`: dataset, target definition, model family, threshold policy, saved evaluation metrics with their split, and limitations.
+- `POST /api/predict`: `{"task_id": ..., "features": {...}}`. Returns the predicted class and label, per-class probabilities, the BRFSS threshold and whether it was met, warnings, a research disclaimer, and model/schema identifiers (artifact file name and SHA-256, not filesystem paths).
+
+Errors share one shape, `{"error": {"code", "message", "fields"}}`, with codes such as `unknown_task` (404), `validation_error` (422), `missing_artifact` and `schema_mismatch` (503), and `payload_too_large` (413). Submitted values are neither logged nor stored. Probabilities are estimated class probabilities from research models, not clinical risk. Tests: `tests/test_playground_*.py` and the frontend suite in `app/web`. Parity with the CLI is covered by tests that call both paths on identical inputs.
+
 ## Test Status
 Current automated tests validate:
 - single-record inference for all datasets

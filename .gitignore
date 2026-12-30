@@ -31,6 +31,9 @@ dist/
 *.egg-info/
 .eggs/
 
+# Frontend dependencies
+node_modules/
+
 # Jupyter artifacts
 .ipynb_checkpoints/
 

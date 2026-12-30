@@ -1,0 +1,74 @@
+/* Design tokens. Contrast ratios of the main text/background pairs are recorded in the implementation report. */
+:root {
+  --navy-950: #071426;
+  --navy-900: #0b1b33;
+  --navy-800: #10264a;
+  --navy-700: #17335f;
+  --navy-600: #214577;
+
+  --slate-950: #121a29;
+  --slate-900: #1b2638;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #5b6a7f;
+  --slate-400: #94a3b8;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #eef2f7;
+  --slate-50: #f6f8fb;
+
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+
+  --teal-800: #0b5e58;
+  --teal-700: #0f766e;
+  --teal-600: #138a80;
+  --teal-100: #d5eeeb;
+  --teal-50: #eaf6f4;
+
+  --blue-800: #1e4a86;
+  --blue-700: #2a5aa0;
+  --blue-600: #3a6db5;
+  --blue-100: #dde9f7;
+  --blue-50: #eef4fb;
+
+  --amber-800: #7a4300;
+  --amber-100: #fbe9c3;
+  --amber-50: #fef6e4;
+  --red-800: #9b1c13;
+  --red-100: #fbd9d5;
+  --red-50: #fef3f1;
+
+  --text: var(--slate-900);
+  --text-muted: var(--slate-600);
+  --text-subtle: var(--slate-500);
+  --border: var(--slate-200);
+  --border-strong: var(--slate-300);
+  --control-border: #748399;
+  --focus: #1f5fbf;
+  --focus-on-dark: #8fd3ff;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(15, 30, 55, 0.05);
+  --shadow: 0 1px 2px rgba(15, 30, 55, 0.05), 0 10px 28px -14px rgba(15, 30, 55, 0.18);
+  --shadow-lg: 0 2px 4px rgba(15, 30, 55, 0.06), 0 22px 44px -18px rgba(15, 30, 55, 0.28);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --header-height: 68px;
+  --container: 1240px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
