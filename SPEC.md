@@ -400,6 +400,11 @@ Opt-in commands reserve a fresh directory and write separate planned and final
 manifests with input and output hashes. See [experiment versioning](docs/project/EXPERIMENT-VERSIONING.md)
 for supported workflows, including the separate BRFSS and reporting commands.
 Unversioned direct invocations can still overwrite their historical outputs.
+Versioned BRFSS external evaluation records the frozen model, configuration,
+schema and source hashes before scoring, checks inputs and report provenance
+against that plan, and records the known 2023 source revision only when its
+SHA-256 matches. An in-memory prepared cohort has no separate file checksum;
+these checks do not establish identities for an earlier evaluation.
 
 The [Phase 2B ILPD protocol](docs/research/PHASE-2B-LIVER-EVALUATION-PROTOCOL.md)
 adds an opt-in evaluator without changing the historical public benchmark

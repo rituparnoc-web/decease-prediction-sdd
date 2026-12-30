@@ -213,6 +213,11 @@ curl.exe -fL --output data/external/brfss_2023.parquet "https://huggingface.co/d
 	--experiment-root C:\path\to\existing\experiments
 ```
 
+The versioned evaluator records input hashes and thresholds before scoring and
+checks report provenance and input hashes before completion. A nonmatching
+source hash is reported with an unknown revision; historical evaluations are
+not retroactively verified.
+
 The training command writes artifacts under:
 - `models/diabetes`
 - `models/heart`

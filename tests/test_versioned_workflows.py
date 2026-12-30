@@ -36,6 +36,7 @@ def _brfss_reference(tmp_path: Path) -> tuple[Path, Path, bytes]:
         folder.mkdir()
         config = {
             "serving_pipeline_file": "selected_pipeline.joblib",
+            "selected_model": "fixture",
             "decision_thresholds": {"selected": {"threshold": 0.31, "selection_rule": "saved"}},
         }
         schema = {"feature_columns": ["feature-a", "feature-b"]}
@@ -167,15 +168,192 @@ def test_external_evaluation_uses_frozen_artifacts_and_versioned_reports(tmp_pat
     external.main()
     run_dir = root / args.experiment_id
     report = json.loads((run_dir / "reports" / "brfss-2023-external-validation.json").read_text())
+    planned = json.loads((run_dir / "manifest.planned.json").read_text())
     manifest = json.loads((run_dir / "manifest.final.json").read_text())
     assert manifest["execution_status"] == "completed"
     assert manifest["source_checksum"] == hashlib.sha256(source.read_bytes()).hexdigest()
     assert manifest["classification_threshold"] == {name: 0.31 for name in BRFSS_DATASET_NAMES}
     assert report["thresholds_or_models_retuned_on_external_year"] is False
     assert all(result["frozen_2024_threshold"] == 0.31 for result in report["results"].values())
-    assert all(result["model_sha256"] for result in report["results"].values())
-    assert manifest["output_artifact_hashes"]["reports/brfss-2023-external-validation.md"]
+    assert planned["classification_threshold"] == manifest["classification_threshold"]
+    assert planned["evaluation_configuration"] == report["evaluation_configuration"]
+    assert report["source_revision"] is None
+    assert planned["source_revision"] is None
+    assert planned["field_status"]["source_dataset_version"] == "unavailable"
+    assert planned["unknown_reasons"]["source_dataset_version"]
+    for name, result in report["results"].items():
+        for field, role in (
+            ("model_sha256", f"{name}_model"),
+            ("train_config_sha256", f"{name}_config"),
+            ("feature_schema_sha256", f"{name}_schema"),
+        ):
+            assert result[field] == planned["input_artifact_hashes"][role]
+            assert result[field] == manifest["input_artifact_hashes"][role]
+        assert result["feature_columns"] == planned["feature_schema"][name]
+    assert report["source_sha256"] == planned["input_artifact_hashes"]["external_source"]
+    assert set(manifest["output_artifact_hashes"]) == {
+        "reports/brfss-2023-external-validation.json",
+        "reports/brfss-2023-external-validation.md",
+    }
+    for relative_path, digest in manifest["output_artifact_hashes"].items():
+        assert digest == hashlib.sha256((run_dir / relative_path).read_bytes()).hexdigest()
     assert {str(path): hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in snapshots} == snapshots
+
+
+def _external_fake_report(source: Path, models: Path) -> dict:
+    results = {}
+    for name in BRFSS_DATASET_NAMES:
+        folder = models / name
+        config = json.loads((folder / "train_config.json").read_text(encoding="utf-8"))
+        schema = json.loads((folder / "feature_schema.json").read_text(encoding="utf-8"))
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        results[name] = {
+            "model_file": config["serving_pipeline_file"],
+            "model_family": config.get("selected_model"),
+            "feature_columns": schema["feature_columns"],
+            "frozen_2024_threshold": config["decision_thresholds"]["selected"]["threshold"],
+            "model_sha256": digest(folder / config["serving_pipeline_file"]),
+            "train_config_sha256": digest(folder / "train_config.json"),
+            "feature_schema_sha256": digest(folder / "feature_schema.json"),
+        }
+    return {
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "source_revision": None,
+        "evaluation_configuration": {
+            "training_year": 2024,
+            "external_year": 2023,
+            "thresholds_or_models_retuned_on_external_year": False,
+            "metrics": ["ROC-AUC", "PR-AUC", "Brier", "F1", "precision", "recall", "calibration bins"],
+            "weighting": ["unweighted", "survey-weighted using positive finite _LLCPWT"],
+        },
+        "results": results,
+    }
+
+
+@pytest.mark.parametrize("field", [
+    "model_sha256", "train_config_sha256", "feature_schema_sha256",
+    "source_sha256", "source_revision", "evaluation_configuration",
+    "model_file", "model_family", "frozen_2024_threshold", "feature_columns",
+])
+@pytest.mark.parametrize("missing", [False, True])
+def test_external_provenance_mismatch_or_missing_fails(tmp_path, monkeypatch, field, missing):
+    models, _data, _snapshots = _brfss_reference(tmp_path)
+    source = tmp_path / "source-data" / "brfss-source.parquet"
+    root = _root(tmp_path)
+    args = argparse.Namespace(
+        source=str(source), models_dir=str(models),
+        output="reports/brfss-2023-external-validation.json",
+        markdown_output="docs/reports/brfss-2023-external-validation.md",
+        experiment_id="invalid-provenance", experiment_root=root,
+    )
+    monkeypatch.setattr(external, "parse_args", lambda: args)
+
+    def fake_evaluation(source_path, models_dir):
+        report = _external_fake_report(source_path, models_dir)
+        obj = report if field in {"source_sha256", "source_revision", "evaluation_configuration"} else report["results"]["brfss_diabetes"]
+        if missing:
+            del obj[field]
+        else:
+            obj[field] = "not-the-planned-value"
+        return report
+
+    monkeypatch.setattr(external, "validate_external_year", fake_evaluation)
+    with pytest.raises(RuntimeError):
+        external.main()
+    run = root / args.experiment_id
+    manifest = json.loads((run / "manifest.final.json").read_text())
+    assert manifest["execution_status"] == "failed"
+    assert manifest["failure_details"]["message"]
+    assert not (run / "reports" / "brfss-2023-external-validation.json").exists()
+
+
+@pytest.mark.parametrize("artifact", ["source", "model", "config", "schema"])
+def test_external_input_change_is_recorded_as_failure(tmp_path, monkeypatch, artifact):
+    models, _data, _snapshots = _brfss_reference(tmp_path)
+    source = tmp_path / "source-data" / "brfss-source.parquet"
+    root = _root(tmp_path)
+    args = argparse.Namespace(
+        source=str(source), models_dir=str(models),
+        output="reports/brfss-2023-external-validation.json",
+        markdown_output="docs/reports/brfss-2023-external-validation.md",
+        experiment_id="changed-input", experiment_root=root,
+    )
+    monkeypatch.setattr(external, "parse_args", lambda: args)
+    files = {
+        "source": source,
+        "model": models / "brfss_diabetes" / "selected_pipeline.joblib",
+        "config": models / "brfss_diabetes" / "train_config.json",
+        "schema": models / "brfss_diabetes" / "feature_schema.json",
+    }
+
+    def fake_evaluation(source_path, models_dir):
+        report = _external_fake_report(source_path, models_dir)
+        files[artifact].write_bytes(b"changed")
+        return report
+
+    monkeypatch.setattr(external, "validate_external_year", fake_evaluation)
+    with pytest.raises(RuntimeError, match="Input artifact changed"):
+        external.main()
+    run = root / args.experiment_id
+    manifest = json.loads((run / "manifest.final.json").read_text())
+    assert manifest["execution_status"] == "failed"
+    assert "Input artifact changed" in manifest["failure_details"]["message"]
+    assert not (run / "reports" / "brfss-2023-external-validation.json").exists()
+
+
+def test_external_revision_is_assigned_only_to_pinned_source_hash():
+    assert external._source_revision(external.BRFSS_2023_SOURCE_SHA256) == external.BRFSS_2023_SOURCE_REVISION
+    assert external._source_revision("0" * 64) is None
+
+
+@pytest.mark.parametrize("missing", ["threshold", "model_family", "schema"])
+def test_versioned_external_rejects_missing_frozen_metadata(tmp_path, monkeypatch, missing):
+    models, _data, _snapshots = _brfss_reference(tmp_path)
+    source = tmp_path / "source-data" / "brfss-source.parquet"
+    root = _root(tmp_path)
+    folder = models / "brfss_diabetes"
+    config_path = folder / "train_config.json"
+    schema_path = folder / "feature_schema.json"
+    config = json.loads(config_path.read_text())
+    if missing == "threshold":
+        del config["decision_thresholds"]["selected"]["threshold"]
+        config_path.write_text(json.dumps(config))
+    elif missing == "model_family":
+        del config["selected_model"]
+        config_path.write_text(json.dumps(config))
+    else:
+        schema_path.write_text("{}")
+    args = argparse.Namespace(
+        source=str(source), models_dir=str(models),
+        output="reports/brfss-2023-external-validation.json",
+        markdown_output="docs/reports/brfss-2023-external-validation.md",
+        experiment_id="missing-metadata", experiment_root=root,
+    )
+    monkeypatch.setattr(external, "parse_args", lambda: args)
+    with pytest.raises(ValueError, match="missing"):
+        external.main()
+    assert not (root / args.experiment_id).exists()
+
+
+@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan")])
+def test_versioned_external_rejects_invalid_frozen_threshold(tmp_path, monkeypatch, threshold):
+    models, _data, _snapshots = _brfss_reference(tmp_path)
+    source = tmp_path / "source-data" / "brfss-source.parquet"
+    root = _root(tmp_path)
+    config_path = models / "brfss_diabetes" / "train_config.json"
+    config = json.loads(config_path.read_text())
+    config["decision_thresholds"]["selected"]["threshold"] = threshold
+    config_path.write_text(json.dumps(config))
+    args = argparse.Namespace(
+        source=str(source), models_dir=str(models),
+        output="reports/brfss-2023-external-validation.json",
+        markdown_output="docs/reports/brfss-2023-external-validation.md",
+        experiment_id="invalid-threshold", experiment_root=root,
+    )
+    monkeypatch.setattr(external, "parse_args", lambda: args)
+    with pytest.raises(ValueError, match="threshold is invalid"):
+        external.main()
+    assert not (root / args.experiment_id).exists()
 
 
 def test_metrics_summary_uses_versioned_outputs_and_keeps_inputs_read_only(tmp_path, monkeypatch):

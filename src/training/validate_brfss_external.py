@@ -27,6 +27,50 @@ from src.training.config import BRFSS_DATASET_NAMES
 from src.training.experiment_safety import VersionedRun
 
 
+BRFSS_2023_SOURCE_SHA256 = "078d5ac7e5ae1c4b5c0e0960ded15192562a5ab983ff5c90b4d777c4309c5aa1"
+BRFSS_2023_SOURCE_REVISION = "hesscl/quackrfss@4bfe403a04fea665db5b8495194d0f82471753dc"
+
+
+def _source_revision(source_sha256: str) -> str | None:
+    return BRFSS_2023_SOURCE_REVISION if source_sha256 == BRFSS_2023_SOURCE_SHA256 else None
+
+
+def _verify_report_provenance(summary: dict[str, Any], run: VersionedRun) -> None:
+    for field in ("source_sha256", "source_revision", "evaluation_configuration", "results"):
+        if field not in summary:
+            raise RuntimeError(f"Missing {field} in external evaluation report.")
+    hashes = run.manifest["input_artifact_hashes"]
+    if summary["source_sha256"] != hashes["external_source"]:
+        raise RuntimeError("External source hash in evaluation report does not match the planned manifest.")
+    if summary["source_revision"] != _source_revision(hashes["external_source"]):
+        raise RuntimeError("External source revision in evaluation report does not match its planned identity.")
+    if summary["evaluation_configuration"] != run.manifest["evaluation_configuration"]:
+        raise RuntimeError("Evaluation configuration in report does not match the planned manifest.")
+    if set(summary["results"]) != set(BRFSS_DATASET_NAMES):
+        raise RuntimeError("Evaluation report does not contain every planned BRFSS task.")
+    for name in BRFSS_DATASET_NAMES:
+        result = summary["results"][name]
+        for field in ("model_file", "model_family", "frozen_2024_threshold", "feature_columns"):
+            if field not in result:
+                raise RuntimeError(f"Missing {field} in evaluation report for {name}.")
+        for field, role in (
+            ("model_sha256", f"{name}_model"),
+            ("train_config_sha256", f"{name}_config"),
+            ("feature_schema_sha256", f"{name}_schema"),
+        ):
+            if field not in result or result[field] != hashes[role]:
+                raise RuntimeError(f"Missing or mismatched {field} in evaluation report for {name}.")
+        planned_model = Path(run.manifest["input_artifact_paths"][f"{name}_model"]).name
+        if result["model_file"] != planned_model:
+            raise RuntimeError(f"Model filename in evaluation report does not match the planned input for {name}.")
+        if result["frozen_2024_threshold"] != run.manifest["classification_threshold"][name]:
+            raise RuntimeError(f"Threshold in evaluation report does not match the planned configuration for {name}.")
+        if result["model_family"] != run.manifest["model_family"][name]:
+            raise RuntimeError(f"Model family in evaluation report does not match the planned configuration for {name}.")
+        if result["feature_columns"] != run.manifest["feature_schema"][name]:
+            raise RuntimeError(f"Feature order in evaluation report does not match the planned schema for {name}.")
+
+
 def _calibration_bins(
     target: pd.Series,
     probabilities: np.ndarray,
@@ -132,6 +176,7 @@ def validate_external_year(
             "class_counts": {str(label): int(count) for label, count in target.value_counts().sort_index().items()},
             "model_family": config.get("selected_model"),
             "model_file": model_path.name,
+            "feature_columns": feature_order,
             "frozen_2024_threshold": threshold,
             "threshold_selection_rule": threshold_info.get("selection_rule"),
             "model_sha256": sha256_file(model_path),
@@ -155,7 +200,7 @@ def validate_external_year(
         "source_rows": int(len(raw_frame)),
         "source_sha256": source_sha256,
         "source_file": str(source_path),
-        "source_revision": "hesscl/quackrfss@4bfe403a04fea665db5b8495194d0f82471753dc",
+        "source_revision": _source_revision(source_sha256),
         "features": list(BRFSS_EXTENDED_FEATURES),
         "results": results,
     }
@@ -220,6 +265,11 @@ def main() -> None:
         if not args.experiment_root.is_dir():
             raise FileNotFoundError(f"Experiment root directory does not exist: {args.experiment_root}")
         inputs = {"external_source": source_path}
+        source_checksum = sha256_file(source_path)
+        source_revision = _source_revision(source_checksum)
+        thresholds = {}
+        model_families = {}
+        feature_schemas = {}
         for dataset_name in BRFSS_DATASET_NAMES:
             model_dir = models_dir / dataset_name
             config_path = model_dir / "train_config.json"
@@ -227,27 +277,50 @@ def main() -> None:
             if not config_path.is_file():
                 raise FileNotFoundError(f"Frozen model configuration is missing: {config_path}")
             config = json.loads(config_path.read_text(encoding="utf-8"))
+            schema = json.loads(schema_path.read_text(encoding="utf-8"))
+            threshold_info = config.get("decision_thresholds", {}).get("selected", {})
+            if "threshold" not in threshold_info:
+                raise ValueError(f"Frozen selected threshold is missing for {dataset_name}: {config_path}")
+            threshold = float(threshold_info["threshold"])
+            if not np.isfinite(threshold) or not 0 <= threshold <= 1:
+                raise ValueError(f"Frozen selected threshold is invalid for {dataset_name}: {threshold}")
+            if not config.get("selected_model"):
+                raise ValueError(f"Frozen model family is missing for {dataset_name}: {config_path}")
+            if not schema.get("feature_columns"):
+                raise ValueError(f"Frozen feature schema is missing for {dataset_name}: {schema_path}")
             model_path = model_dir / config.get("serving_pipeline_file", "selected_pipeline.joblib")
             inputs[f"{dataset_name}_model"] = model_path
             inputs[f"{dataset_name}_config"] = config_path
             inputs[f"{dataset_name}_schema"] = schema_path
+            thresholds[dataset_name] = threshold
+            model_families[dataset_name] = config["selected_model"]
+            feature_schemas[dataset_name] = schema["feature_columns"]
         versioned_run = VersionedRun(
             args.experiment_root, args.experiment_id, "brfss_external_year_evaluation",
             list(BRFSS_DATASET_NAMES), inputs,
             {"json_report": "reports/brfss-2023-external-validation.json",
              "markdown_report": "reports/brfss-2023-external-validation.md"},
             metadata={
-                "source_dataset_version": "BRFSS 2023; source revision recorded by evaluator",
-                "source_checksum": sha256_file(source_path),
+                "source_dataset_version": source_revision,
+                "source_revision": source_revision,
+                "source_checksum": source_checksum,
                 "prepared_input_checksum": None,
                 "target_definition": "Frozen BRFSS 2024 target definitions applied to BRFSS 2023 source.",
-                "feature_schema": list(BRFSS_EXTENDED_FEATURES),
+                "feature_schema": feature_schemas,
                 "excluded_features": ["_LLCPWT is used only for survey-weighted reporting."],
                 "split_strategy": "external-year cohort; no train/validation/test split",
+                "evaluation_configuration": {
+                    "training_year": 2024,
+                    "external_year": 2023,
+                    "thresholds_or_models_retuned_on_external_year": False,
+                    "metrics": ["ROC-AUC", "PR-AUC", "Brier", "F1", "precision", "recall", "calibration bins"],
+                    "weighting": ["unweighted", "survey-weighted using positive finite _LLCPWT"],
+                },
                 "calibration_configuration": "frozen 2024 pipelines; no refitting",
-                "classification_threshold": "frozen 2024 selected threshold",
+                "model_family": model_families,
+                "classification_threshold": thresholds,
                 "field_status": {
-                    "source_dataset_version": "available",
+                    "source_dataset_version": "available" if source_revision else "unavailable",
                     "source_checksum": "available",
                     "prepared_input_checksum": "not_applicable",
                     "target_definition": "available",
@@ -256,30 +329,35 @@ def main() -> None:
                     "split_strategy": "not_applicable",
                     "split_fingerprints": "not_applicable",
                     "random_seed": "not_applicable",
-                    "model_family": "available_in_result",
+                    "model_family": "available_in_frozen_config",
                     "hyperparameters": "available_in_frozen_model_artifacts",
                     "selection_metric": "not_applicable",
                     "calibration_configuration": "available",
                     "classification_threshold": "available",
                 },
-                "unknown_reasons": {},
+                "unknown_reasons": {} if source_revision else {
+                    "source_dataset_version": "Source hash does not match the pinned BRFSS 2023 release."
+                },
             },
             protected_input_directories=[models_dir],
         )
         output_path = versioned_run.output_path("reports/brfss-2023-external-validation.json")
         markdown_path = versioned_run.output_path("reports/brfss-2023-external-validation.md")
     try:
+        if versioned_run is not None:
+            if source_checksum != versioned_run.manifest["input_artifact_hashes"]["external_source"]:
+                raise RuntimeError("External source changed while the planned manifest was being created.")
+            versioned_run.verify_inputs_unchanged()
         summary = validate_external_year(source_path, models_dir)
+        if versioned_run is not None:
+            versioned_run.verify_inputs_unchanged()
+            _verify_report_provenance(summary, versioned_run)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         markdown_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         markdown_path.write_text(build_markdown_report(summary), encoding="utf-8")
         if versioned_run is not None:
             versioned_run.verify_inputs_unchanged()
-            versioned_run.update({
-                "model_family": {name: result["model_family"] for name, result in summary["results"].items()},
-                "classification_threshold": {name: result["frozen_2024_threshold"] for name, result in summary["results"].items()},
-            })
             versioned_run.finalize("completed")
     except Exception as error:
         if versioned_run is not None:

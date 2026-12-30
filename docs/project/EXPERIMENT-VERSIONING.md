@@ -38,6 +38,25 @@ models/configs/schemas and preserves saved thresholds. The metrics summarizer
 reads metrics only. Both preparation CLIs route prepared datasets, provenance,
 reports and figures to the run directory.
 
+For versioned BRFSS external evaluation, the planned manifest records the
+source and per-task model/config/schema hashes, model families, ordered
+schemas, thresholds, and evaluation configuration before scoring. The
+evaluator rechecks inputs before and after scoring and before completion,
+and rejects a report whose provenance, feature order, or thresholds disagree
+with the plan. Failures are recorded in the final manifest where possible.
+Versioned mode rejects missing model family, feature columns, or selected
+threshold and rejects a non-finite or out-of-range threshold before reserving
+the run; the unversioned CLI retains its existing threshold fallback.
+The source revision is recorded only when the source SHA-256 matches the
+pinned 2023 conversion; otherwise the revision is unknown, not inferred from
+the path. The historical unversioned CLI remains available and does not
+provide these manifest checks.
+
+These are before/after checks, not immutable filesystem snapshots: they cannot
+rule out an input being changed and restored between checks. Use trusted,
+access-controlled input directories. Prepared cohorts are generated in memory
+from the hashed source; no separate prepared-file checksum is claimed.
+
 Output path overrides that conflict with versioned paths are rejected. The
 BRFSS comparison, external evaluator, summarizer and preparation commands keep
 their historical defaults when versioning flags are omitted, so those legacy
