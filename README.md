@@ -306,6 +306,8 @@ The script builds the web interface when `app\web\dist` is missing (Node.js 20.1
 .\.venv\Scripts\python.exe -m app.api --port 8000
 ```
 
+The header has a color theme switch (System, Light, Dark). System follows the operating system and is the default; an explicit Light or Dark choice is remembered in the browser's local storage under `playground.theme`. That preference is the only thing the interface keeps in the browser, and entered values are never stored.
+
 The server binds to localhost and rejects other `Host` headers. For development, `npm run dev` inside `app\web` serves the interface on port 5173 and proxies `/api` to port 8000. Frontend checks run from `app\web` (`npm test`, `npm run typecheck`, `npm run build`). `scripts/export_playground_fixtures.py --check` confirms the frontend test fixtures still match the live API. Details, verification results and limitations: [implementation report](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md).
 
 ## Lightweight Preview UI

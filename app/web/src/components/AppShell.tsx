@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { NAV_ITEMS, hrefFor, type Route } from "../lib/route";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export const APP_TITLE = "Disease Classification Research Playground";
 
@@ -59,7 +60,7 @@ export function AppShell({
       </a>
       <div className="topbar" role="note">
         <span className="topbar__dot" aria-hidden="true" />
-        Research prototype &middot; Not a clinical diagnostic tool &middot; Runs locally, nothing is stored
+        Research prototype &middot; Not a clinical diagnostic tool &middot; Runs locally, entered values are not stored
       </div>
       <header className="site-header">
         <div className="container site-header__inner">
@@ -84,6 +85,7 @@ export function AppShell({
               ))}
             </ul>
           </nav>
+          <ThemeSwitch />
         </div>
       </header>
 

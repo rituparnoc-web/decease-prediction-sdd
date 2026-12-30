@@ -46,7 +46,7 @@ describe("task selection", () => {
   it("asks for a task first and lists all six, none selected", async () => {
     renderApp("#/inference");
     expect(await screen.findByRole("heading", { name: "Select a task to begin" })).toBeInTheDocument();
-    const radios = screen.getAllByRole("radio");
+    const radios = within(screen.getByRole("group", { name: "Classification task" })).getAllByRole("radio");
     expect(radios).toHaveLength(6);
     expect(radios.every((radio) => !(radio as HTMLInputElement).checked)).toBe(true);
     expect(screen.queryByRole("form", { name: "Model inputs" })).not.toBeInTheDocument();

@@ -22,7 +22,7 @@
 
 .result-loading__title {
   font-weight: 650;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .result-loading__note {
@@ -50,7 +50,7 @@
 .result__title {
   font-family: var(--font-serif);
   font-size: 1.5rem;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .result__title:focus {
@@ -67,10 +67,10 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--teal-100);
-  border-left: 5px solid var(--teal-700);
+  border: 1px solid var(--teal-line);
+  border-left: 5px solid var(--accent);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--teal-50), #f6fbfa 70%);
+  background: linear-gradient(135deg, var(--teal-bg), var(--teal-bg-end) 70%);
 }
 
 .result__class {
@@ -85,7 +85,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--teal-800);
+  color: var(--teal-fg);
 }
 
 .result__class-label {
@@ -93,11 +93,11 @@
   font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.75rem);
   font-weight: 600;
   line-height: 1.2;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .result__caveat {
-  color: var(--slate-700);
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
@@ -118,7 +118,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--slate-600);
+  color: var(--text-muted);
 }
 
 .result__disclaimer {
@@ -139,7 +139,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   font-size: 0.875rem;
-  color: var(--slate-700);
+  color: var(--text-secondary);
 }
 
 .notice-list .badge {
@@ -155,7 +155,7 @@
 
 .context__title {
   font-weight: 650;
-  color: var(--navy-800);
+  color: var(--heading-soft);
   font-size: 0.875rem;
 }
 
@@ -200,7 +200,7 @@
 .prob__class {
   font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--slate-700);
+  color: var(--text-secondary);
 }
 
 .prob__name {
@@ -218,14 +218,14 @@
 
 .prob__value strong {
   font-size: 1.0625rem;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .prob__tag {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--navy-900);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: 0.6875rem;
   font-weight: 650;
   letter-spacing: 0.04em;
@@ -236,19 +236,19 @@
   position: relative;
   height: 12px;
   border-radius: 999px;
-  background: var(--slate-100);
-  box-shadow: inset 0 0 0 1px var(--slate-200);
+  background: var(--surface-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .prob__fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--blue-600), var(--blue-700));
+  background: var(--bar-blue);
   transition: width 0.5s var(--ease);
 }
 
 .prob__row--predicted .prob__fill {
-  background: linear-gradient(90deg, var(--teal-600), var(--teal-700));
+  background: var(--bar-teal);
 }
 
 .prob__threshold {
@@ -256,7 +256,7 @@
   top: -5px;
   bottom: -5px;
   width: 0;
-  border-left: 2px dashed var(--navy-900);
+  border-left: 2px dashed var(--ink);
 }
 
 .prob__threshold span {
@@ -266,7 +266,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--navy-900);
+  background: var(--ink);
 }
 
 .prob__legend {
@@ -282,5 +282,5 @@
   width: 0;
   height: 16px;
   margin: 2px 6px 0 4px;
-  border-left: 2px dashed var(--navy-900);
+  border-left: 2px dashed var(--ink);
 }

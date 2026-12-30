@@ -12,7 +12,7 @@
 }
 
 .card--interactive:hover {
-  border-color: #9fc7c2;
+  border-color: var(--card-hover-border);
   box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
@@ -37,33 +37,33 @@
 }
 
 .btn--primary {
-  background: var(--teal-700);
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(11, 94, 88, 0.3);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--teal-800);
+  background: var(--accent-hover);
 }
 
 .btn--secondary {
-  background: #fff;
-  color: var(--navy-800);
+  background: var(--surface);
+  color: var(--heading-soft);
   border-color: var(--border-strong);
 }
 
 .btn--secondary:hover:not(:disabled) {
-  background: var(--slate-50);
-  border-color: var(--slate-400);
+  background: var(--surface-subtle);
+  border-color: var(--border-hover);
 }
 
 .btn--ghost {
   background: transparent;
-  color: var(--slate-700);
+  color: var(--text-secondary);
 }
 
 .btn--ghost:hover:not(:disabled) {
-  background: var(--slate-100);
+  background: var(--surface-muted);
 }
 
 .btn--onDark {
@@ -87,8 +87,8 @@
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -101,7 +101,7 @@
 
 .text-link {
   font-weight: 600;
-  color: var(--teal-700);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .text-link--quiet {
-  color: var(--slate-600);
+  color: var(--text-muted);
   font-weight: 550;
 }
 
@@ -127,33 +127,33 @@
 }
 
 .badge--neutral {
-  background: var(--slate-100);
-  color: var(--slate-700);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
 }
 
 .badge--teal {
-  background: var(--teal-50);
-  color: var(--teal-800);
-  box-shadow: inset 0 0 0 1px var(--teal-100);
+  background: var(--teal-bg);
+  color: var(--teal-fg);
+  box-shadow: inset 0 0 0 1px var(--teal-line);
 }
 
 .badge--blue {
-  background: var(--blue-50);
-  color: var(--blue-800);
-  box-shadow: inset 0 0 0 1px var(--blue-100);
+  background: var(--blue-bg);
+  color: var(--blue-fg);
+  box-shadow: inset 0 0 0 1px var(--blue-line);
   white-space: normal;
 }
 
 .badge--amber {
-  background: var(--amber-50);
-  color: var(--amber-800);
-  box-shadow: inset 0 0 0 1px var(--amber-100);
+  background: var(--amber-bg);
+  color: var(--amber-fg);
+  box-shadow: inset 0 0 0 1px var(--amber-line);
 }
 
 .badge--red {
-  background: var(--red-50);
-  color: var(--red-800);
-  box-shadow: inset 0 0 0 1px var(--red-100);
+  background: var(--red-bg);
+  color: var(--red-fg);
+  box-shadow: inset 0 0 0 1px var(--red-line);
 }
 
 /* Alerts */
@@ -176,7 +176,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1;
-  color: #fff;
+  color: var(--icon-fg);
 }
 
 .alert__body {
@@ -206,43 +206,43 @@
 }
 
 .alert--info {
-  background: var(--blue-50);
-  border-color: var(--blue-100);
-  color: #17375f;
+  background: var(--blue-bg);
+  border-color: var(--blue-line);
+  color: var(--blue-ink);
 }
 
 .alert--info .alert__icon {
-  background: var(--blue-700);
+  background: var(--icon-info);
 }
 
 .alert--warning {
-  background: var(--amber-50);
-  border-color: var(--amber-100);
-  color: var(--amber-800);
+  background: var(--amber-bg);
+  border-color: var(--amber-line);
+  color: var(--amber-fg);
 }
 
 .alert--warning .alert__icon {
-  background: #a85a00;
+  background: var(--icon-warning);
 }
 
 .alert--error {
-  background: var(--red-50);
-  border-color: var(--red-100);
-  color: var(--red-800);
+  background: var(--red-bg);
+  border-color: var(--red-line);
+  color: var(--red-fg);
 }
 
 .alert--error .alert__icon {
-  background: #b42318;
+  background: var(--icon-error);
 }
 
 .alert--success {
-  background: var(--teal-50);
-  border-color: var(--teal-100);
-  color: var(--teal-800);
+  background: var(--teal-bg);
+  border-color: var(--teal-line);
+  color: var(--teal-fg);
 }
 
 .alert--success .alert__icon {
-  background: var(--teal-700);
+  background: var(--icon-success);
 }
 
 .error-summary {
@@ -276,7 +276,7 @@
   display: block;
   height: 14px;
   border-radius: 7px;
-  background: linear-gradient(90deg, var(--slate-100) 25%, var(--slate-200) 45%, var(--slate-100) 65%);
+  background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 45%, var(--surface-muted) 65%);
   background-size: 220% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -306,13 +306,13 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--teal-50);
-  color: var(--teal-700);
+  background: var(--teal-bg);
+  color: var(--accent-text);
 }
 
 .empty-state__title {
   font-size: 1.125rem;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .empty-state__text {
@@ -327,7 +327,7 @@
 
 .state-card__title {
   font-weight: 600;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 /* Info toggle */
@@ -346,8 +346,8 @@
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: 50%;
-  background: #fff;
-  color: var(--blue-800);
+  background: var(--surface);
+  color: var(--link);
   font-family: var(--font-serif);
   font-size: 0.8125rem;
   font-style: italic;
@@ -356,14 +356,14 @@
 }
 
 .info-toggle__button:hover {
-  background: var(--blue-50);
+  background: var(--blue-bg);
   border-color: var(--blue-600);
 }
 
 .info-toggle__button[aria-expanded="true"] {
-  background: var(--blue-800);
-  border-color: var(--blue-800);
-  color: #fff;
+  background: var(--link);
+  border-color: var(--link);
+  color: var(--on-ink);
 }
 
 .info-toggle__panel {
@@ -371,8 +371,8 @@
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--blue-600);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--blue-50);
-  color: #17375f;
+  background: var(--blue-bg);
+  color: var(--blue-ink);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
@@ -385,14 +385,14 @@
 .disclosure {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--slate-50);
+  background: var(--surface-subtle);
 }
 
 .disclosure > summary {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   font-weight: 600;
-  color: var(--navy-800);
+  color: var(--heading-soft);
   cursor: pointer;
   list-style: none;
 }
@@ -474,7 +474,7 @@
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
 }
 
 .metric-chips span {
@@ -486,7 +486,7 @@
 .metric-chips strong {
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
-  color: var(--navy-900);
+  color: var(--heading);
 }
 
 .plain-list {
@@ -495,12 +495,12 @@
   gap: var(--space-2);
   padding-left: 1.1em;
   list-style: disc;
-  color: var(--slate-700);
+  color: var(--text-secondary);
   font-size: 0.9375rem;
 }
 
 .plain-list li::marker {
-  color: var(--teal-700);
+  color: var(--accent-text);
 }
 
 .plain-list--spaced {
@@ -526,7 +526,7 @@
   padding-bottom: var(--space-2);
   text-align: left;
   font-weight: 650;
-  color: var(--navy-800);
+  color: var(--heading-soft);
   font-size: 0.8125rem;
 }
 
@@ -539,8 +539,8 @@
 }
 
 .data-table thead th {
-  background: var(--slate-50);
-  color: var(--slate-700);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.03em;
@@ -586,7 +586,7 @@
 .matrix th {
   padding: 6px 10px;
   font-weight: 600;
-  color: var(--slate-700);
+  color: var(--text-secondary);
   white-space: nowrap;
   text-align: center;
 }
@@ -598,15 +598,15 @@
 .matrix__cell {
   min-width: 64px;
   padding: 8px 10px;
-  border: 1px solid #fff;
+  border: 1px solid var(--surface);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--blue-600) calc(var(--strength) * 0.42), #fff);
-  color: var(--navy-900);
+  background: color-mix(in srgb, var(--blue-600) calc(var(--strength) * 0.42), var(--surface));
+  color: var(--heading);
   text-align: center;
 }
 
 .matrix__cell--diagonal {
-  background: color-mix(in srgb, var(--teal-700) calc(var(--strength) * 0.5), #fff);
+  background: color-mix(in srgb, var(--teal-700) calc(var(--strength) * 0.5), var(--surface));
   font-weight: 700;
 }
 

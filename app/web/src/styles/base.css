@@ -54,7 +54,7 @@ ol {
 }
 
 a {
-  color: var(--blue-800);
+  color: var(--link);
   text-underline-offset: 3px;
 }
 
@@ -120,8 +120,8 @@ main:focus {
   z-index: 100;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
-  background: var(--navy-900);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: 600;
   text-decoration: none;
 }

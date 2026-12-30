@@ -424,5 +424,8 @@ artifacts: it reuses `src/inference/predict.py`, builds forms from the saved
 `feature_schema.json` files, and serves only the legacy and BRFSS serving tasks.
 Public benchmark candidates and comparison leaders are not exposed. Submitted records
 are neither logged nor stored. Output is labelled a research model classification,
-not a clinical diagnosis. See [implementation report](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md)
+not a clinical diagnosis. The interface offers System, Light and Dark color themes
+through semantic design tokens; only the theme preference is kept in the browser
+(`localStorage`, key `playground.theme`), and the theme never affects model inputs or
+outputs. See [implementation report](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md)
 and [inference summary](docs/inference/INFERENCE-SUMMARY.md).

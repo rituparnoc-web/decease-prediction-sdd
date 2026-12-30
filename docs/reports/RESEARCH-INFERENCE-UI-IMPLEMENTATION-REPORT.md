@@ -10,9 +10,10 @@ Evidence labels: **[VERIFIED]** observed by running a command or inspecting the 
 - [VERIFIED] It is a thin FastAPI layer (`app/api`) over a service layer (`app/services`) that calls `run_prediction` from `src/inference/predict.py`, plus a React/TypeScript interface (`app/web`). Preprocessing, class mapping, probability calculation and the BRFSS threshold rule are not reimplemented.
 - [VERIFIED] Ten sample inputs across the six tasks produced the same class and bit-identical probabilities through the live API and the real command-line interface (section 14).
 - [VERIFIED] No model, dataset, schema, configuration, threshold, report or evaluation code was changed. A pre-implementation hash snapshot of 229 protected files shows `changed=[]`, `removed=[]` after the work; the six serving-model hashes are identical (section 16).
-- [VERIFIED] Final results: full Python suite 279 passed and 1 skipped (baseline 124 passed and 1 skipped plus 155 new tests); frontend 97 tests passed in 8 files; TypeScript typecheck clean; production build succeeds.
+- [VERIFIED] Final results: full Python suite 279 passed and 1 skipped (baseline 124 passed and 1 skipped plus 155 new tests); frontend 138 tests passed in 10 files (97 in 8 files before the color theme addition in section 21); TypeScript typecheck clean; production build succeeds.
 - [VERIFIED] The final full-suite run found one real routing defect (a wrong method on an API route returned 404 instead of 405 once the frontend was built). It was fixed and covered by a test (section 14).
-- Nothing was committed or pushed.
+- A System/Light/Dark color theme switch was added after the original delivery (section 21). It changes presentation only.
+- Nothing was committed or pushed during implementation. The playground was committed later at the user's request; the theme switch (section 21) was uncommitted when it was verified.
 
 ## 2. Architecture
 
@@ -53,7 +54,8 @@ models/<dataset>/...   (read only)
 ## 4. UI Design Decisions
 
 - **Direction.** A restrained academic style: deep navy header and hero, soft off-white page background, white cards, muted teal as the single action accent, and a subtle blue for informational elements. Source Serif 4 for headings, Inter for interface text, system monospace for feature names and codes.
-- **Tokens.** All colors, spacing, radii and shadows are CSS custom properties in `app/web/src/styles/tokens.css`; stylesheets are split by concern (`base`, `layout`, `components`, `forms`, `pages`, `results`).
+- **Tokens.** All colors, spacing, radii and shadows are CSS custom properties in `app/web/src/styles/tokens.css`; stylesheets are split by concern (`base`, `layout`, `components`, `forms`, `pages`, `results`). Components use semantic tokens (for example `--surface`, `--text`, `--accent-text`) so a theme is one block of overrides.
+- **Color themes.** Light (the original appearance), Dark and System, chosen with a header switch. Details, contrast values and verification are in section 21.
 - **Structure.** Four pages with a sticky top navigation: Overview, Research Inference, Model Information, About the Research. The inference page is a guided sequence (choose a task, provide inputs, read the model output); at 1100 px and wider the form and a sticky result panel sit side by side, and below that they stack.
 - **Restraint.** Animation is limited to short opacity and transform transitions. Probabilities use plain horizontal bars with numeric labels, with no risk gauges, red/green coding or alarming iconography.
 - **Language.** Result copy uses "Model classification", "Estimated class probability", "Research model output" and "Not a clinical diagnosis". No label is presented as "healthy" or "diseased", and probabilities are never called clinical risk (checked by a backend test and frontend tests).
@@ -198,8 +200,10 @@ All text pairs are at least 4.5:1. Non-text: focus ring on white 6.09 and on dar
 | `app/web/src/InferencePage.test.tsx` | 30 | Task selection, dynamic forms for all six tasks, samples and reset, validation, submission, loading, stale result, 422, 503, network, 500 |
 | `app/web/src/pages/ModelInformationPage.test.tsx` | 12 | Model information rendering and limits |
 | `app/web/src/components/ProbabilityBars.test.tsx` | 5 | Probability bars |
-| `app/web/src/a11y.test.tsx` | 13 | axe on all views and states, keyboard behavior |
+| `app/web/src/a11y.test.tsx` | 14 | axe on all views and states (including the dark theme), keyboard behavior |
 | `app/web/src/test/axe-sanity.test.tsx` | 1 | The axe helper detects violations |
+| `app/web/src/lib/theme.test.ts` | 29 | Theme parsing and resolution, storage (including blocked storage), system query, applying the theme, and that `public/theme-init.js` agrees with the library for every stored and system combination |
+| `app/web/src/components/ThemeSwitch.test.tsx` | 11 | Switch semantics, persistence, System clearing the stored value, live OS follow, arrow-key operation, blocked storage, cross-tab sync, header placement |
 
 Backend tests use the saved serving models read-only (no retraining) and temporary directories for error cases such as missing artifacts. Frontend tests use JSON fixtures exported from the live API by `scripts/export_playground_fixtures.py` (20 files; `--check` detects drift) and a mocked `fetch`.
 
@@ -211,10 +215,10 @@ All commands were run from the repository root unless stated.
 | --- | --- | --- |
 | Baseline suite (before changes) | `.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning` | 124 passed, 1 skipped |
 | Backend (new) | `.\.venv\Scripts\python.exe -m pytest tests\test_playground_api.py tests\test_playground_catalog.py tests\test_playground_fixtures.py -q -p no:cacheprovider -W ignore::DeprecationWarning` | 155 passed |
-| Full suite (final) | same as baseline | **279 passed, 1 skipped**, 1 third-party deprecation warning |
-| Frontend tests | `npm test` in `app\web` | 8 files, 97 tests passed |
+| Full suite (final) | same as baseline | **279 passed, 1 skipped**, 1 third-party deprecation warning (re-run unchanged after the theme work, section 21) |
+| Frontend tests | `npm test` in `app\web` | 10 files, 138 tests passed (97 in 8 files before section 21) |
 | Typecheck | `npm run typecheck` in `app\web` | exit 0 |
-| Production build | `npm run build` in `app\web` | built; `index-*.js` 281.87 kB (85.96 kB gzip), `index-*.css` 38.58 kB (8.21 kB gzip); exit 0 |
+| Production build | `npm run build` in `app\web` | built; `index-*.js` 284.37 kB (86.74 kB gzip), `index-*.css` 43.90 kB (9.36 kB gzip); exit 0 |
 | Fixture drift | `.\.venv\Scripts\python.exe scripts\export_playground_fixtures.py --check` | "Fixtures match the live API." |
 | Startup script | `.\scripts\start-playground.ps1 -Port 8011` | started; `/api/health` returned `ok` with six tasks available; `GET /` returned 200 |
 
@@ -270,7 +274,7 @@ Serving models, hashed from disk, equal to the baseline snapshot, and equal to t
 | brfss-heart | `9e9a290f58dce95bbb9ab63d9e8a2bacc66f94c7c309949809ab27b7623b8046` |
 | brfss-kidney | `b1ba13a81260db92875f21721f849cb709cc9b987e3c84fbf8ab6fba3ee516cf` |
 
-No model was retrained or promoted, no candidate is served, and no threshold or schema was changed. Nothing was committed or pushed.
+No model was retrained or promoted, no candidate is served, and no threshold or schema was changed. Nothing was committed or pushed during the original implementation; the playground was committed later at the user's request as `6849423`. The color-theme work (section 21) re-checked these hashes and was uncommitted when it was verified.
 
 ## 17. Files Modified
 
@@ -295,6 +299,8 @@ Created:
 - `docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md` (this file)
 
 Generated and ignored by Git: `app/web/node_modules/`, `app/web/dist/`.
+
+Files for the later color-theme switch are listed in section 21.
 
 ## 18. Known Limitations
 
@@ -344,3 +350,101 @@ Start the application before the audience arrives; no terminal is needed afterwa
 6. **Legacy contrast (30 s).** Switch to Legacy Heart. Show five classes, no threshold, and the baseline-model warning.
 7. **Model Information (45 s).** Show the dataset and target, model family, threshold policy, evaluation split with row counts, calibration, and limitations. Note there is no cross-task ranking.
 8. **About the Research (30 s).** Close with the limitations: self-reported diagnoses, CKD's perfect historical scores, minority-class support in heart, and candidate-only public benchmarks.
+
+## 21. Color Theme Switcher (addendum)
+
+Added after the original delivery, at the user's request ("Add a theme switcher for a dark themed UI"). It changes presentation only: no model, schema, threshold, dataset, API route or research artifact was touched.
+
+### 21.1 Design
+
+- **Tokens.** Light values stay in `:root`; dark values are overrides in `:root[data-theme="dark"]` in `app/web/src/styles/tokens.css`. All six stylesheets were migrated from palette values to semantic tokens, so the light theme renders as before.
+- **Switch.** A header control with three options, System, Light and Dark, built from native radio inputs inside a `fieldset` with a legend. System is the default and follows the operating system `prefers-color-scheme` setting live.
+- **No flash.** `app/web/public/theme-init.js` sets `data-theme` before first paint. It is a same-origin file because the Content-Security-Policy is `script-src 'self'` and forbids inline scripts. A test checks that it resolves every stored/system combination the same way as `src/lib/theme.ts`.
+- **Persistence.** Only an explicit Light or Dark is stored, in `localStorage["playground.theme"]`. Choosing System removes the key. If storage is blocked, the choice still applies for that page view. Other open tabs follow through the `storage` event.
+- **Privacy wording.** Because a theme preference is now kept in the browser, the banner and the no-script notice were reworded from "nothing is stored" to "entered values are not stored". Entered health-related values are still never stored or persisted.
+- **Scope of the theme.** The hero, top bar and footer stay navy in both themes by design. There is no transition on theme change.
+
+### 21.2 Dark-theme contrast
+
+[VERIFIED] Ratios computed in Chromium from the live CSS variables (WCAG 2.x relative luminance):
+
+| Pair | Ratio |
+| --- | --- |
+| Body text on surface / on page background | 14.19 / 15.43 |
+| Headings on surface | 16.12 |
+| Secondary / muted text on surface | 11.12 / 8.52 |
+| Subtle text on surface / on muted surface / on background | 6.67 / 5.51 / 7.26 |
+| Accent text on surface / on background | 10.14 / 11.02 |
+| Link text | 8.62 |
+| Primary button text on accent / on hover | 6.88 / 8.94 |
+| Selected nav and switch option | 13.66 |
+| Teal, blue, amber and red badge text on their fills | 9.40, 8.87, 9.75, 9.42 |
+| Input text on field background | 15.15 |
+| Focus ring on surface / on background (non-text) | 9.27 / 10.07 |
+| Control border on field background / on surface (non-text) | 5.43 / 5.09 |
+| Info, warning, error and success icons (non-text) | 6.80, 6.97, 7.00, 8.32 |
+
+Every text pair is at least 4.5:1 and every non-text pair is at least 3:1.
+
+### 21.3 Accessibility
+
+- [VERIFIED] The switch is a labelled radio group, and a test moves the choice from System to Light to Dark with the right-arrow key and checks the focus ends on Dark. Arrow-key behavior is the browser's native radio-group behavior.
+- [VERIFIED] The selected option is shown by a solid filled face with a contrasting text color (13.66:1), against a transparent unselected face, so it does not depend on hue. The checked state is also exposed to assistive technology through the native radio. On desktop the options are icon-only, with the text visually hidden but available to assistive technology; at 820 px and below the text is shown.
+- [VERIFIED] The focus ring is the `--focus` token (`rgb(142,193,255)` in dark); `:focus-visible` is true on the switch in the browser, and a ring is visible in a screenshot.
+- [VERIFIED] With `prefers-reduced-motion: reduce`, transitions measure 1e-06 s instead of 0.18 s.
+- [UNRESOLVED] A `forced-colors` rule adds an outline to the checked option, but forced-colors mode was not exercised in a browser.
+- [VERIFIED] Real-browser axe-core 4.14.1 (rules wcag2a, wcag2aa, wcag21aa, wcag22aa, best-practice) on light and dark themes across overview, form with a sample loaded, result, model information (legacy-heart) and about: 10 runs, no color-contrast violation. The only finding is a best-practice `region` finding on `.topbar` ("Some page content is not contained by landmarks"), identical in both themes and present before the theme work; it was left unchanged as out of scope.
+- [VERIFIED] axe reported color-contrast as "incomplete" for the select chevron, the result gradient and overlapped step labels. These were computed by hand against the worst gradient stop: select text 15.15, result headline 13.24, class identifier 9.40, caveat 9.13, hint 6.67, labels 16.12.
+- [UNRESOLVED] Screen-reader testing was not performed.
+
+### 21.4 Responsive design: a defect found and fixed
+
+[VERIFIED] Visual QA found that the single-row header overflowed horizontally between 821 px and about 1000 px (63 px at 900 px, 142 px at 821 px); a single row needs about 1035 px. The fix is a `@media (min-width: 821px) and (max-width: 1060px)` block in `layout.css`: the header becomes a two-column grid, the brand takes its own row, the navigation wraps, and the header is static instead of sticky in that range. Re-measured at 1366, 1061, 1060, 900, 821, 820 and 390 px: horizontal overflow is 0 at every width. Header height is 69 px (sticky) at 1061 px and above, 112 px from 821 to 1060 px, and 213 px at 820 px and below. At 390 px the switch is a three-column row with text labels and 40 px tall targets.
+
+### 21.5 Tests added
+
+- `src/lib/theme.test.ts` (29): preference parsing, resolution, storage round trip, System clearing the key, corrupted and blocked storage, system query, applying the attribute, and agreement of `public/theme-init.js` with the library.
+- `src/components/ThemeSwitch.test.tsx` (11): group semantics, default System, persistence, restore on load, corrupted value, live OS follow, keyboard use, blocked storage, cross-tab change, unrelated storage keys, header placement, persistence across pages.
+- `src/a11y.test.tsx`: a dark-theme axe test (13 to 14 tests).
+- `src/InferencePage.test.tsx`: the radio count is now scoped to the "Classification task" group, because the switch adds three radios (30 tests, same count).
+- `src/test/setup.ts` and `src/test/systemTheme.ts`: reset of storage, attribute and `matchMedia` between tests, and a controllable system-theme mock.
+- jsdom has no layout or color engine, so the axe `color-contrast` rule stays disabled in `test/helpers.tsx`; the real-browser axe runs above cover it.
+
+### 21.6 Verification results
+
+Run from `app\web` unless noted.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `npx tsc --noEmit` | exit 0 |
+| Frontend tests | `npx vitest run` | 10 files, 138 tests passed |
+| Production build | `npm run build` | exit 0; `index-*.js` 284.37 kB (86.74 kB gzip), `index-*.css` 43.90 kB (9.36 kB gzip) |
+| Python suite (repository root) | `.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider -W ignore::DeprecationWarning` | 279 passed, 1 skipped, 1 warning in 84.32 s (unchanged from section 14) |
+| Pre-paint | app script aborted in the browser, stored preference dark | `data-theme="dark"` and body `rgb(10,17,32)` already set |
+| System mode | no stored key, dark emulated | `data-theme` dark, nothing stored, System checked |
+| Live OS follow | 8 toggles of the emulated scheme | 8 of 8 followed (see limits below) |
+| Serving model hashes | SHA-256 of every `models\**\*.joblib` against section 16 | all six match: the three `selected_pipeline.joblib` files and the three `logistic_pipeline.joblib` files |
+| Protected paths | `git status --short` on `models`, `data`, `reports`, `notebooks`, `src`, `tests`, `docs/datasets`, `docs/modeling`, `AGENTS.md`, `app/ui` and the requirements files | no changes |
+
+[VERIFIED] The change set is limited to `app/web` theme files and the four documents `README.md`, `SPEC.md`, `HISTORY.md` and this report. The full 229-file integrity snapshot from section 16 was not repeated; the checks above are narrower.
+
+### 21.7 Visual QA and its limits
+
+[VERIFIED] Reviewed in Chromium in both themes: overview, task selection, input form with a sample loaded, validation error summary, result panel (probability bars, threshold marker, headline, badges), model information (metric chips, confusion matrix) and about. Mobile (390 px) and the 821 to 1060 px range were re-inspected after the header fix.
+
+[INFERRED] The embedded browser tab throttles rendering, so a raw `matchMedia` listener received no change events until a frame was produced; with a frame forced after each toggle the hook followed 8 of 8 times. I attribute the earlier misses to the harness, not the hook. Screenshot captures were sometimes stale or at a different width, so layout claims rest on measured DOM geometry. Only Chromium was used.
+
+### 21.8 Files
+
+Created: `app/web/public/theme-init.js`, `app/web/src/lib/theme.ts`, `app/web/src/lib/useTheme.ts`, `app/web/src/components/ThemeSwitch.tsx`, `app/web/src/components/ThemeSwitch.test.tsx`, `app/web/src/lib/theme.test.ts`, `app/web/src/test/systemTheme.ts`.
+
+Modified: `app/web/index.html`, `app/web/src/components/AppShell.tsx`, `app/web/src/styles/{tokens,base,layout,components,forms,pages,results}.css`, `app/web/src/a11y.test.tsx`, `app/web/src/InferencePage.test.tsx`, `app/web/src/test/setup.ts`, `README.md`, `SPEC.md`, `HISTORY.md` and this report.
+
+### 21.9 Known limitations of the theme work
+
+- The hero, top bar and footer keep their navy styling in both themes, so the light theme is not fully light.
+- There is no animated theme transition.
+- Chromium only; no other browsers, physical devices or screen readers.
+- The `region` best-practice axe finding on the top bar predates this work and is unchanged.
+- At 821 to 1060 px the header is not sticky, as at 820 px and below, so that the taller two-row header (112 px) does not occupy viewport height while scrolling.
+- `theme-init.js` repeats the small resolution logic in `lib/theme.ts` because it must run as a plain same-origin script before the bundle loads; a test keeps the two aligned.

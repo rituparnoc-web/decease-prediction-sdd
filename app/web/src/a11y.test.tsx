@@ -51,6 +51,15 @@ describe("accessibility (axe-core)", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("has no violations with the dark theme selected", async () => {
+    const user = userEvent.setup();
+    const { container } = renderApp("#/inference/brfss-diabetes");
+    await screen.findByRole("form", { name: "Model inputs" });
+    await user.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
   it("has no violations in the server-error states", async () => {
     const down = createMockApi(() => {
       throw new TypeError("Failed to fetch");

@@ -16,8 +16,12 @@ window.matchMedia ??= ((query: string) => ({
   removeListener: () => undefined,
   dispatchEvent: () => false,
 })) as typeof window.matchMedia;
+const defaultMatchMedia = window.matchMedia;
 
 afterEach(() => {
   cleanup();
   window.location.hash = "";
+  window.localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
+  window.matchMedia = defaultMatchMedia;
 });

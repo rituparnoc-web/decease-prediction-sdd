@@ -135,6 +135,8 @@ model, historical result, or dataset was replaced.
 
 Implemented a localhost-only [research inference playground](docs/reports/RESEARCH-INFERENCE-UI-IMPLEMENTATION-REPORT.md): a FastAPI layer (`app/api`, `app/services`) that reuses `src/inference/predict.py`, and a React/TypeScript interface (`app/web`) with Overview, Research Inference, Model Information and About pages. It serves only the six existing serving tasks (legacy diabetes/heart/kidney and BRFSS diabetes/heart/kidney), generates forms from the saved feature schemas, applies the BRFSS validation-selected thresholds through the existing inference code, and stores or logs no submitted records. No model, dataset, schema, configuration, threshold, or historical report was changed; the serving-model hashes and all protected paths were unchanged (verified against a pre-implementation snapshot). Start with `scripts/start-playground.ps1`. This is a research demonstration, not a clinical tool or deployment; the Priority 3 deployment gate above remains open.
 
+Added a System/Light/Dark color theme switch to the playground interface (2026-12-30): semantic CSS tokens with a dark override, a same-origin pre-paint script, and the preference kept only in browser `localStorage`. It is a presentation change only; no model, dataset, schema, threshold, or API behavior changed. See section 21 of the implementation report.
+
 ## Primary References
 
 - [Repository guidance](AGENTS.md)
