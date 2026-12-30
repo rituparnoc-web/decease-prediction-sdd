@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from src.training.experiment_safety import VersionedRun
 
 def _round_if_float(value: Any, digits: int = 4) -> Any:
     if isinstance(value, float):
@@ -70,7 +71,10 @@ def _extract_summary(dataset_name: str, metrics: dict[str, Any]) -> dict[str, An
 
 
 def build_summary(models_dir: Path) -> dict[str, Any]:
+    if not models_dir.is_dir():
+        raise FileNotFoundError(f"Model metrics directory does not exist: {models_dir}")
     dataset_summaries = []
+    metrics_files = []
 
     for dataset_dir in sorted(models_dir.iterdir()):
         if not dataset_dir.is_dir():
@@ -80,9 +84,18 @@ def build_summary(models_dir: Path) -> dict[str, Any]:
         if not metrics_path.exists():
             continue
 
-        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        try:
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            raise ValueError(f"Metrics file contains invalid JSON: {metrics_path}") from error
+        metrics_files.append(metrics_path)
         dataset_summaries.append(_extract_summary(dataset_dir.name, metrics))
 
+    if not metrics_files:
+        raise FileNotFoundError(
+            f"No dataset metrics.json files were found under {models_dir}; "
+            "provide a model directory containing saved metrics."
+        )
     return {"datasets": dataset_summaries}
 
 
@@ -209,6 +222,8 @@ def parse_args() -> argparse.Namespace:
         default="docs/reports/training-metrics-summary.md",
         help="Output markdown summary path.",
     )
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--experiment-root", type=Path)
     return parser.parse_args()
 
 
@@ -216,15 +231,78 @@ def main() -> None:
     args = parse_args()
 
     models_dir = Path(args.models_dir)
-    summary = build_summary(models_dir)
-
     output_path = Path(args.output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-
     markdown_output_path = Path(args.markdown_output)
-    markdown_output_path.parent.mkdir(parents=True, exist_ok=True)
-    markdown_output_path.write_text(build_markdown_report(summary), encoding="utf-8")
+    if bool(args.experiment_id) != bool(args.experiment_root):
+        raise ValueError("--experiment-id and --experiment-root must be provided together.")
+    versioned_run = None
+    if args.experiment_id:
+        if args.output != "reports/training-metrics-summary.json" or args.markdown_output != "docs/reports/training-metrics-summary.md":
+            raise ValueError("Versioned summaries fix report paths inside the experiment; omit --output and --markdown-output.")
+        if not args.experiment_root.is_dir():
+            raise FileNotFoundError(f"Experiment root directory does not exist: {args.experiment_root}")
+        metric_inputs = {
+            path.parent.name: path
+            for path in sorted(models_dir.glob("*/metrics.json"))
+            if path.is_file()
+        }
+        if not metric_inputs:
+            raise FileNotFoundError(
+                f"No dataset metrics.json files were found under {models_dir}; "
+                "provide a model directory containing saved metrics."
+            )
+        versioned_run = VersionedRun(
+            args.experiment_root, args.experiment_id, "training_metrics_summary",
+            sorted(metric_inputs), {f"dataset_{name}_metrics": path for name, path in metric_inputs.items()},
+            {"json_report": "reports/training-metrics-summary.json",
+             "markdown_report": "reports/training-metrics-summary.md"},
+            metadata={
+                "source_dataset_version": None,
+                "source_checksum": None,
+                "prepared_input_checksum": None,
+                "target_definition": "Not applicable: summarizes saved metrics.",
+                "split_strategy": "Not applicable: no model fitting.",
+                "random_seed": "Not applicable: no model fitting.",
+                "model_family": "Available per dataset in the summary input.",
+                "hyperparameters": "Available per dataset in saved metrics.",
+                "selection_metric": "Not applicable: aggregation only.",
+                "calibration_configuration": "Not applicable: aggregation only.",
+                "classification_threshold": "Copied from saved metrics where present.",
+                "field_status": {
+                    "source_dataset_version": "not_applicable",
+                    "source_checksum": "not_applicable",
+                    "prepared_input_checksum": "not_applicable",
+                    "target_definition": "not_applicable",
+                    "split_strategy": "not_applicable",
+                    "random_seed": "not_applicable",
+                    "model_family": "available_in_input_metrics",
+                    "hyperparameters": "available_in_input_metrics",
+                    "selection_metric": "not_applicable",
+                    "calibration_configuration": "not_applicable",
+                    "classification_threshold": "available_in_input_metrics",
+                },
+                "unknown_reasons": {},
+            },
+            protected_input_directories=[models_dir],
+        )
+        output_path = versioned_run.output_path("reports/training-metrics-summary.json")
+        markdown_output_path = versioned_run.output_path("reports/training-metrics-summary.md")
+    try:
+        summary = build_summary(models_dir)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        markdown_output_path.parent.mkdir(parents=True, exist_ok=True)
+        markdown_output_path.write_text(build_markdown_report(summary), encoding="utf-8")
+        if versioned_run is not None:
+            versioned_run.verify_inputs_unchanged()
+            versioned_run.update({"model_family": {
+                row["dataset"]: row["model_family"] for row in summary["datasets"]
+            }})
+            versioned_run.finalize("completed")
+    except Exception as error:
+        if versioned_run is not None:
+            versioned_run.finalize("failed", error)
+        raise
 
     print(json.dumps(summary, indent=2))
     print(f"Summary written to: {output_path}")

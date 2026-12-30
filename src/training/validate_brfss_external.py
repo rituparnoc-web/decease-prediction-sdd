@@ -24,6 +24,7 @@ from src.features.brfss_2024 import (
     prepare_brfss_cohorts,
 )
 from src.training.config import BRFSS_DATASET_NAMES
+from src.training.experiment_safety import VersionedRun
 
 
 def _calibration_bins(
@@ -133,11 +134,21 @@ def validate_external_year(
             "model_file": model_path.name,
             "frozen_2024_threshold": threshold,
             "threshold_selection_rule": threshold_info.get("selection_rule"),
+            "model_sha256": sha256_file(model_path),
+            "train_config_sha256": sha256_file(model_dir / "train_config.json"),
+            "feature_schema_sha256": sha256_file(model_dir / "feature_schema.json"),
             "metrics": evaluate_frozen_predictions(target, probabilities, weights, threshold),
         }
 
     return {
         "evaluation": "historical cross-year transportability check; not prospective validation",
+        "evaluation_configuration": {
+            "training_year": 2024,
+            "external_year": 2023,
+            "thresholds_or_models_retuned_on_external_year": False,
+            "metrics": ["ROC-AUC", "PR-AUC", "Brier", "F1", "precision", "recall", "calibration bins"],
+            "weighting": ["unweighted", "survey-weighted using positive finite _LLCPWT"],
+        },
         "training_year": 2024,
         "external_year": 2023,
         "thresholds_or_models_retuned_on_external_year": False,
@@ -189,18 +200,91 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--models-dir", default="models")
     parser.add_argument("--output", default="reports/brfss-2023-external-validation.json")
     parser.add_argument("--markdown-output", default="docs/reports/brfss-2023-external-validation.md")
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--experiment-root", type=Path)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    summary = validate_external_year(Path(args.source), Path(args.models_dir))
+    if bool(args.experiment_id) != bool(args.experiment_root):
+        raise ValueError("--experiment-id and --experiment-root must be provided together.")
+    source_path = Path(args.source)
+    models_dir = Path(args.models_dir)
     output_path = Path(args.output)
     markdown_path = Path(args.markdown_output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    markdown_path.write_text(build_markdown_report(summary), encoding="utf-8")
+    versioned_run = None
+    if args.experiment_id:
+        if args.output != "reports/brfss-2023-external-validation.json" or args.markdown_output != "docs/reports/brfss-2023-external-validation.md":
+            raise ValueError("Versioned evaluation fixes report paths inside the experiment; omit --output and --markdown-output.")
+        if not args.experiment_root.is_dir():
+            raise FileNotFoundError(f"Experiment root directory does not exist: {args.experiment_root}")
+        inputs = {"external_source": source_path}
+        for dataset_name in BRFSS_DATASET_NAMES:
+            model_dir = models_dir / dataset_name
+            config_path = model_dir / "train_config.json"
+            schema_path = model_dir / "feature_schema.json"
+            if not config_path.is_file():
+                raise FileNotFoundError(f"Frozen model configuration is missing: {config_path}")
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            model_path = model_dir / config.get("serving_pipeline_file", "selected_pipeline.joblib")
+            inputs[f"{dataset_name}_model"] = model_path
+            inputs[f"{dataset_name}_config"] = config_path
+            inputs[f"{dataset_name}_schema"] = schema_path
+        versioned_run = VersionedRun(
+            args.experiment_root, args.experiment_id, "brfss_external_year_evaluation",
+            list(BRFSS_DATASET_NAMES), inputs,
+            {"json_report": "reports/brfss-2023-external-validation.json",
+             "markdown_report": "reports/brfss-2023-external-validation.md"},
+            metadata={
+                "source_dataset_version": "BRFSS 2023; source revision recorded by evaluator",
+                "source_checksum": sha256_file(source_path),
+                "prepared_input_checksum": None,
+                "target_definition": "Frozen BRFSS 2024 target definitions applied to BRFSS 2023 source.",
+                "feature_schema": list(BRFSS_EXTENDED_FEATURES),
+                "excluded_features": ["_LLCPWT is used only for survey-weighted reporting."],
+                "split_strategy": "external-year cohort; no train/validation/test split",
+                "calibration_configuration": "frozen 2024 pipelines; no refitting",
+                "classification_threshold": "frozen 2024 selected threshold",
+                "field_status": {
+                    "source_dataset_version": "available",
+                    "source_checksum": "available",
+                    "prepared_input_checksum": "not_applicable",
+                    "target_definition": "available",
+                    "feature_schema": "available",
+                    "excluded_features": "available",
+                    "split_strategy": "not_applicable",
+                    "split_fingerprints": "not_applicable",
+                    "random_seed": "not_applicable",
+                    "model_family": "available_in_result",
+                    "hyperparameters": "available_in_frozen_model_artifacts",
+                    "selection_metric": "not_applicable",
+                    "calibration_configuration": "available",
+                    "classification_threshold": "available",
+                },
+                "unknown_reasons": {},
+            },
+            protected_input_directories=[models_dir],
+        )
+        output_path = versioned_run.output_path("reports/brfss-2023-external-validation.json")
+        markdown_path = versioned_run.output_path("reports/brfss-2023-external-validation.md")
+    try:
+        summary = validate_external_year(source_path, models_dir)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        markdown_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        markdown_path.write_text(build_markdown_report(summary), encoding="utf-8")
+        if versioned_run is not None:
+            versioned_run.verify_inputs_unchanged()
+            versioned_run.update({
+                "model_family": {name: result["model_family"] for name, result in summary["results"].items()},
+                "classification_threshold": {name: result["frozen_2024_threshold"] for name, result in summary["results"].items()},
+            })
+            versioned_run.finalize("completed")
+    except Exception as error:
+        if versioned_run is not None:
+            versioned_run.finalize("failed", error)
+        raise
     print(json.dumps(summary, indent=2))
     print(f"JSON report written to: {output_path}")
     print(f"Markdown report written to: {markdown_path}")

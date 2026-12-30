@@ -47,6 +47,39 @@ Pinned dependency files:
 - requirements.txt
 - requirements-dev.txt
 - requirements-all.txt
+- requirements-research.txt (tested full research environment)
+- requirements-serving.txt (saved-model inference only)
+
+The declared pins installed and passed `pip check` in an isolated Python
+3.12.10 environment, but all six saved serving models failed inference there.
+A fresh Windows x86-64 CPython 3.14.3 environment installed the exact serving
+pins, passed `pip check`, and reproduced six saved-model schemas, thresholds,
+classes and representative probabilities. This does not certify Python 3.11,
+other platforms, training dependencies or model portability in general; see
+`docs/reports/PHASE-1.6-IMPLEMENTATION-REPORT.md`.
+
+The complete research lock in `requirements-research.txt` installed on
+Windows x86-64 with CPython 3.14.0; all 117 pinned distributions matched and
+`pip check` passed. The full test suite passed **70 tests** with one
+environment-dependent symlink test skipped. Small synthetic Logistic
+Regression and XGBoost fits, joblib save/load and prediction equality also
+passed. This certifies the tested environment only; the requirements file does
+not install or pin the Python interpreter. See
+`docs/reports/PHASE-2A-IMPLEMENTATION-REPORT.md`.
+
+## 4.1 Versioned Output Workflows
+
+The BRFSS 2024 and public benchmark preparation commands accept
+`--experiment-id` and `--experiment-root` together. In this mode, prepared
+CSVs, provenance, EDA reports, and figures are placed under a newly reserved
+experiment directory; their historical direct-command paths remain unchanged
+for compatibility. Training and report workflows with versioned modes are
+documented in `docs/project/EXPERIMENT-VERSIONING.md`.
+
+The notebook cells below still write their historical files directly under
+`data/processed`; they do not participate in the versioned CLI modes. Do not
+execute those cells over protected outputs without first arranging an isolated
+workspace and checking every notebook output path.
 
 ## 5. Implemented Workflow
 
@@ -315,7 +348,7 @@ Run the controlled comparison for all six existing dataset tasks:
 .\.venv\Scripts\python.exe -m src.training.compare_models --dataset all
 ```
 
-Supported selectors are `all`, `legacy-all`, `brfss-all`, and each key in the dataset configuration. Candidate families are logistic regression, random forest, XGBoost, linear SVM, and scikit-learn MLP; BRFSS also compares the existing HistGradientBoosting model. Preprocessing is fitted within each training pipeline. BRFSS runs require the saved input hashes and split fingerprints to match. If a legacy input hash has changed, the runner recreates deterministic stratified 70/15/15 splits from the current data, records the hash mismatch, and refuses direct equivalence claims against the old saved metrics.
+Supported selectors are `all`, `legacy-all`, `brfss-all`, and each key in the dataset configuration. Candidate families are logistic regression, random forest, XGBoost, linear SVM, and scikit-learn MLP; BRFSS also compares the existing HistGradientBoosting model. Preprocessing is fitted within each training pipeline. BRFSS runs require the saved input hashes and split fingerprints to match. The runner recreates deterministic legacy splits from current input; it reports a mismatch if a recorded reference hash differs, or an unverified historical match when the reference hash is absent.
 
 Selection is per task: validation PR-AUC for binary tasks and validation macro F1 for legacy multiclass heart disease. Binary decision thresholds are chosen on validation scores only. The held-out test split is reported separately and is not used to select models or thresholds. Candidate pipelines are stored under `models/comparison_candidates/<dataset>/`; these do not replace serving artifacts.
 
@@ -324,7 +357,14 @@ Outputs:
 - `reports/figures/model-comparison.png` shows validation and test scores in separate panels per task, with prevalence references for binary tasks and validation leaders marked.
 - `docs/reports/model-comparison.md` summarizes per-task results and limitations.
 
-The current run completed every candidate. Validation leaders were linear SVM for legacy diabetes, random forest for legacy heart, logistic regression tied with random forest/XGBoost/linear SVM for legacy kidney, and XGBoost for each BRFSS task. The multiple perfect legacy kidney scores are an investigation signal on a small dataset, not evidence of expected generalization. Legacy input hashes differed from saved training configs during this comparison; interpret those fresh deterministic-split results separately from older legacy reports. BRFSS remains self-reported prior-diagnosis classification, not clinical or future-onset prediction.
+The current run completed every candidate. Validation leaders were linear SVM for legacy diabetes, random forest for legacy heart, logistic regression tied with random forest/XGBoost/linear SVM for legacy kidney, and XGBoost for each BRFSS task. The multiple perfect legacy kidney scores are an investigation signal on a small dataset, not evidence of expected generalization. The legacy serving configs lack input and split hashes; interpret the comparison's recreated splits separately from historical serving results because equivalence cannot be established. BRFSS remains self-reported prior-diagnosis classification, not clinical or future-onset prediction.
+
+Future logistic training configs record the saved model SHA-256, runtime package
+versions, and training-CV selection metric alongside input and split hashes.
+Future model-family comparison reports record candidate SHA-256 values and
+runtime versions. These are generated at training time; they do not establish
+missing historical provenance. Source version, execution command, and complete
+environment capture still require an experiment manifest.
 
 ## 15. Additional Public Disease Benchmarks
 
@@ -340,7 +380,7 @@ Prepared outputs are `data/processed/uci_liver.csv`, `uci_parkinsons.csv`, `uci_
 
 Tasks and targets:
 - `uci_liver`: UCI ILPD `Selector=1` -> liver disease; `Selector=2` -> no liver disease. The `Gender` feature uses categorical imputation and one-hot encoding.
-- `uci_parkinsons`: UCI voice-recording `status` target. `subject_id` is dropped as a predictor; train/validation/test and logistic CV are grouped so no subject's recordings cross partitions/folds.
+- `uci_parkinsons`: UCI voice-recording `status` target. `subject_id` is dropped as a predictor; train/validation/test and logistic CV are grouped by parsed recording-name prefix. Participant-disjointness is unverified because UCI describes 31 participants but 32 prefixes occur.
 - `uci_breast`: WDBC `M` -> malignant and `B` -> benign. The UCI row ID is excluded from predictors; features are FNA-image measurements.
 - `nhanes_anemia`: NHANES 2021-2023 participants aged 20+ are labeled from CBC hemoglobin using WHO cutoffs (<13.0 g/dL male, <12.0 g/dL female); women aged 20-44 require an explicitly nonpregnant status. Hemoglobin is excluded from predictors because it defines the target. `_SURVEY_WEIGHT` is retained in the prepared CSV but excluded from features. Reported metrics are unweighted; survey strata, PSU, and weights are not used for population inference.
 
@@ -353,3 +393,19 @@ Train and compare five model families across these tasks:
 The full run completed all 20 candidate fits. Validation leaders were Random Forest for liver (validation/test PR-AUC 0.9026/0.8982), Logistic Regression for Parkinson's (1.0000/0.9426, tied with Linear SVM on validation), and Logistic Regression for WDBC (0.9939/0.9981) and NHANES anemia (0.9998/0.9979). These are dataset-specific results, not evidence of clinical utility or cross-population generalization. Parkinson's has only 195 recordings and the downloaded file contains 32 observed subject IDs despite UCI's page describing 31 participants. NHANES anemia is current-status classification from a derived threshold and correlated CBC measures, not future-risk prediction.
 
 Candidate artifacts are stored under `models/public_benchmark_candidates/`; existing serving artifacts are unchanged. Full dataset provenance and interpretations are in `docs/datasets/PUBLIC-DISEASE-BENCHMARKS.md` and `docs/reports/public-disease-model-comparison.md`.
+
+## 16. Versioned Experiment Safety
+
+Opt-in commands reserve a fresh directory and write separate planned and final
+manifests with input and output hashes. See [experiment versioning](docs/project/EXPERIMENT-VERSIONING.md)
+for supported workflows, including the separate BRFSS and reporting commands.
+Unversioned direct invocations can still overwrite their historical outputs.
+
+The [Phase 2B ILPD protocol](docs/research/PHASE-2B-LIVER-EVALUATION-PROTOCOL.md)
+adds an opt-in evaluator without changing the historical public benchmark
+workflow. It retains all rows, groups identical predictors before splitting,
+fits pipelines within grouped training folds, selects by validation average
+precision, and evaluates only the frozen winner on test. Run artifacts include
+the split assignments, training-only stability results and conditional test
+intervals. See the [Phase 2B report](docs/reports/PHASE-2B-LIVER-EVALUATION-REPORT.md).
+Do not use the notebook's full-data scaling for model evaluation.

@@ -121,6 +121,16 @@ All five model families completed for all four tasks. Validation leaders were Ra
 
 Outputs: `reports/public-disease-model-comparison.json`, `reports/figures/public-disease-model-comparison.png`, `docs/reports/public-disease-model-comparison.md`, and isolated candidates under `models/public_benchmark_candidates/`. The full test suite passed with 28 tests before final report-only regeneration; focused comparison tests pass after the latest metadata changes.
 
+## Duplicate-Aware ILPD Evaluation: 2026-12-30
+
+Completed a [separately versioned liver experiment](docs/reports/PHASE-2B-LIVER-EVALUATION-REPORT.md).
+All 583 records were retained, with zero exact-profile overlap in the new
+holdout versus three spanning groups in the historical split. Logistic
+Regression won on validation average precision and was the only candidate
+scored on the new test partition. Training-only resampling and a conditional
+test group bootstrap characterize distinct sources of variability. No serving
+model, historical result, or dataset was replaced.
+
 ## Primary References
 
 - [Repository guidance](AGENTS.md)

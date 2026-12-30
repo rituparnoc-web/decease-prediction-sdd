@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 import pytest
 
+from src.file_utils import sha256_file
 from src.training.logistic_baseline import (
     TrainingSettings,
     _assert_no_target_proxy_features,
@@ -38,6 +40,14 @@ def test_train_one_dataset_creates_artifacts(tmp_path: Path) -> None:
     assert (output_dir / "metrics.json").exists()
     assert (output_dir / "feature_schema.json").exists()
     assert (output_dir / "train_config.json").exists()
+    config = json.loads((output_dir / "train_config.json").read_text(encoding="utf-8"))
+    assert config["model_sha256"] == sha256_file(output_dir / "logistic_pipeline.joblib")
+    assert config["input_sha256"] == sha256_file(DATA_DIR / "diabetes_encoded.csv")
+    assert config["software_versions"]["numpy"] == np.__version__
+    assert config["model_selection"] == {
+        "metric": "f1",
+        "method": "training-only cross-validation",
+    }
 
 
 def test_trained_model_predicts_expected_length(tmp_path: Path) -> None:
@@ -122,11 +132,12 @@ def test_train_config_includes_target_leakage_guard_metadata(tmp_path: Path) -> 
     assert "note" in guard
 
 
-def test_leakage_guard_raises_on_inverse_proxy() -> None:
+@pytest.mark.parametrize("proxy", [[0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0]])
+def test_leakage_guard_raises_on_direct_or_inverse_proxy(proxy: list[int]) -> None:
     X = pd.DataFrame(
         {
             "safe_feature": [0, 1, 2, 3, 4, 5],
-            "proxy": [1, 0, 1, 0, 1, 0],
+            "proxy": proxy,
         }
     )
     y = pd.Series([0, 1, 0, 1, 0, 1], name="class")

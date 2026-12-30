@@ -11,9 +11,18 @@ Source downloads are stored in `data/external/`; deterministic prepared CSVs are
 | Task | Source / prepared rows | Positive label | Prepared class counts | Key caveat |
 |---|---|---|---|---|
 | `uci_liver` | UCI ILPD / 583 | `Selector=1` liver disease; `Selector=2` no liver disease | 416 / 167 | Small regional dataset; 4 missing feature cells are imputed inside each training pipeline. |
-| `uci_parkinsons` | UCI Parkinsons / 195 recordings | `status=1` Parkinson's; `status=0` healthy | 147 / 48 | Voice measurements, not routine medical parameters. Splits and logistic CV are grouped by subject. UCI describes 31 participants, while the downloaded archive yields 32 distinct `subject_id` values; verify this discrepancy before making participant-level claims. |
+| `uci_parkinsons` | UCI Parkinsons / 195 recordings | `status=1` Parkinson's; `status=0` healthy | 147 / 48 | Voice measurements, not routine medical parameters. Splits and logistic CV use parsed name prefixes. UCI describes 31 participants, while the downloaded archive yields 32 prefixes; participant-disjointness is unverified. |
 | `uci_breast` | Wisconsin Diagnostic Breast Cancer / 569 | `M` malignant; `B` benign | 212 / 357 | Features are computed from digitized fine-needle-aspirate images, not general symptoms or routine checkup measurements. |
 | `nhanes_anemia` | NHANES 2021-2023 demographics + CBC / 5,710 eligible adults | Hemoglobin `<13.0 g/dL` for males and `<12.0 g/dL` for females | 612 / 5,098 | Threshold-derived current anemia label; correlated CBC indices can reconstruct hemoglobin status. Metrics are unweighted and are not a future-risk estimate. |
+
+In the prepared liver cohort, 13 two-row profiles account for 13 repeats beyond
+the first occurrence. Three profiles crossed partitions in the historical
+row-wise comparison, with no conflicting labels. The separate
+[Phase 2B evaluation](../reports/PHASE-2B-LIVER-EVALUATION-REPORT.md) retained
+all records and confined each profile to a single holdout partition. The
+[registered protocol](../research/PHASE-2B-LIVER-EVALUATION-PROTOCOL.md) uses
+exact prepared predictors, including matching missing values. This is not
+patient-level linkage and does not replace the historical results below.
 
 For NHANES, participants are aged 20 or older, have a recorded hemoglobin value and sex code, and women ages 20-44 are retained only when the NHANES exam pregnancy status is explicitly not pregnant. The hemoglobin column (`LBXHGB`) is deliberately omitted from predictors because it defines the label. The CBC subsample weight is retained as `_SURVEY_WEIGHT` for traceability and excluded from model features. Survey weights, strata, and PSU are not used in the reported model metrics; use NHANES analytic guidance for population inference.
 
@@ -50,7 +59,7 @@ Run the shared five-family comparison (Logistic Regression, Random Forest, XGBoo
   --chart-output reports/figures/public-disease-model-comparison.png
 ```
 
-The run selects binary candidates by validation PR-AUC, chooses any decision threshold on validation data, and reports test metrics separately. Candidate pipelines are isolated from production/serving artifacts. The Parkinson group split and grouped logistic cross-validation keep a person's recordings within only one partition/fold.
+The run selects binary candidates by validation PR-AUC, chooses any decision threshold on validation data, and reports test metrics separately. Candidate pipelines are isolated from production/serving artifacts. The Parkinson group split and grouped logistic cross-validation keep each parsed prefix within one partition/fold, but the unresolved prefix discrepancy prevents confirming that every person's recordings stay together. UCI's page also lists 197 instances in its summary while describing 195 recordings; the local prepared data contains 195.
 
 Current validation leaders and test PR-AUC:
 

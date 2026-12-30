@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.file_utils import sha256_file
+from src.training.experiment_safety import VersionedRun
 
 
 BRFSS_NUMERIC_FEATURES = ("_AGE80", "PHYSHLTH", "MENTHLTH", "_BMI5")
@@ -397,18 +398,101 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--report", default="docs/datasets/brfss-2024-eda.md")
     parser.add_argument("--json-report", default="reports/brfss-2024-eda.json")
     parser.add_argument("--figures-dir", default="reports/figures")
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--experiment-root", type=Path)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    summary = run_pipeline(
-        input_path=Path(args.input),
-        processed_dir=Path(args.processed_dir),
-        report_path=Path(args.report),
-        json_report_path=Path(args.json_report),
-        figures_dir=Path(args.figures_dir),
-    )
+    if bool(args.experiment_id) != bool(args.experiment_root):
+        raise ValueError("--experiment-id and --experiment-root must be provided together.")
+    input_path = Path(args.input)
+    versioned_run = None
+    if args.experiment_id:
+        if (args.processed_dir != "data/processed" or args.report != "docs/datasets/brfss-2024-eda.md"
+                or args.json_report != "reports/brfss-2024-eda.json"
+                or args.figures_dir != "reports/figures"):
+            raise ValueError("Versioned preparation fixes output paths inside the experiment; omit output path overrides.")
+        if not args.experiment_root.is_dir():
+            raise FileNotFoundError(f"Experiment root directory does not exist: {args.experiment_root}")
+        versioned_run = VersionedRun(
+            args.experiment_root, args.experiment_id, "brfss_2024_dataset_preparation",
+            ["brfss_diabetes", "brfss_heart", "brfss_kidney"],
+            {"brfss_2024_source": input_path},
+            {
+                "processed_csvs": [
+                    f"processed/{name}.csv"
+                    for name in ("brfss_diabetes", "brfss_heart", "brfss_kidney")
+                ],
+                "eda_json": "reports/brfss-2024-eda.json",
+                "eda_markdown": "reports/brfss-2024-eda.md",
+                "figures": [
+                    f"reports/figures/brfss_2024_{name}.png"
+                    for name in ("target_counts", "feature_missingness", "numeric_distributions")
+                ],
+            },
+            metadata={
+                "source_dataset_version": f"BRFSS 2024 pinned revision {BRFSS_SOURCE_REVISION}",
+                "source_checksum": sha256_file(input_path),
+                "prepared_input_checksum": None,
+                "target_definition": {name: details["target_source"] for name, details in BRFSS_TASKS.items()},
+                "feature_schema": list(BRFSS_FEATURES),
+                "excluded_features": ["source target fields", "IDs", "_LLCPWT from predictors"],
+                "split_strategy": "Not applicable: cohort preparation and descriptive EDA.",
+                "random_seed": "Not applicable: deterministic recoding and descriptive summaries.",
+                "model_family": "Not applicable: data preparation.",
+                "selection_metric": "Not applicable: data preparation.",
+                "calibration_configuration": "Not applicable: data preparation.",
+                "classification_threshold": "Not applicable: data preparation.",
+                "field_status": {
+                    "source_dataset_version": "available",
+                    "source_checksum": "available",
+                    "prepared_input_checksum": "not_applicable",
+                    "target_definition": "available",
+                    "feature_schema": "available",
+                    "excluded_features": "available",
+                    "split_strategy": "not_applicable",
+                    "random_seed": "not_applicable",
+                    "model_family": "not_applicable",
+                    "hyperparameters": "not_applicable",
+                    "selection_metric": "not_applicable",
+                    "calibration_configuration": "not_applicable",
+                    "classification_threshold": "not_applicable",
+                },
+                "unknown_reasons": {},
+            },
+            protected_input_directories=[input_path.parent],
+        )
+        processed_dir = versioned_run.output_path("processed")
+        report_path = versioned_run.output_path("reports/brfss-2024-eda.md")
+        json_report_path = versioned_run.output_path("reports/brfss-2024-eda.json")
+        figures_dir = versioned_run.output_path("reports/figures")
+    else:
+        processed_dir = Path(args.processed_dir)
+        report_path = Path(args.report)
+        json_report_path = Path(args.json_report)
+        figures_dir = Path(args.figures_dir)
+    try:
+        summary = run_pipeline(
+            input_path=input_path,
+            processed_dir=processed_dir,
+            report_path=report_path,
+            json_report_path=json_report_path,
+            figures_dir=figures_dir,
+        )
+        if versioned_run is not None:
+            versioned_run.verify_inputs_unchanged()
+            versioned_run.update({
+                "target_definition": {
+                    name: details["target_source"] for name, details in summary["targets"].items()
+                },
+            })
+            versioned_run.finalize("completed")
+    except Exception as error:
+        if versioned_run is not None:
+            versioned_run.finalize("failed", error)
+        raise
     print(json.dumps({"raw_rows": summary["raw_rows"], "targets": summary["targets"]}, indent=2))
 
 

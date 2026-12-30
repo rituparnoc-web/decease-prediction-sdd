@@ -30,7 +30,9 @@ from src.features.brfss_2024 import (
     BRFSS_ACCESS_FEATURES,
     BRFSS_EXTENDED_FEATURES,
     BRFSS_INPUT_COLUMNS,
+    BRFSS_SOURCE_REVISION,
     BRFSS_SOURCE_SHA256,
+    BRFSS_TASKS,
     prepare_brfss_cohorts,
 )
 from src.training.config import BRFSS_CATEGORICAL_FEATURES, BRFSS_DATASET_NAMES, DATASET_CONFIGS, get_input_path
@@ -42,6 +44,7 @@ from src.training.logistic_baseline import (
     _select_brfss_thresholds,
     _binary_metrics_at_threshold,
 )
+from src.training.experiment_safety import VersionedRun
 
 
 @dataclass(frozen=True)
@@ -533,7 +536,11 @@ def compare_dataset(
     models_dir: Path,
     source_path: Path,
     comparison_inputs: BRFSSComparisonInputs | None = None,
+    output_models_dir: Path | None = None,
 ) -> dict[str, Any]:
+    output_models_dir = output_models_dir or models_dir
+    model_dir = output_models_dir / dataset_name
+    model_dir.mkdir(parents=True, exist_ok=True)
     if comparison_inputs is None:
         comparison_inputs = _load_comparison_inputs(source_path)
     prepared_frame = pd.read_csv(get_input_path(data_dir, dataset_name))
@@ -664,11 +671,11 @@ def compare_dataset(
         ),
         key=lambda name: models[name]["validation"]["pr_auc"],
     )
-    candidate_path = models_dir / dataset_name / "hist_gradient_boosting_candidate.joblib"
+    candidate_path = model_dir / "hist_gradient_boosting_candidate.joblib"
     joblib.dump(tree_model, candidate_path)
-    access_candidate_path = models_dir / dataset_name / "hist_gradient_boosting_access_candidate.joblib"
+    access_candidate_path = model_dir / "hist_gradient_boosting_access_candidate.joblib"
     joblib.dump(expanded_tree, access_candidate_path)
-    weighted_candidate_path = models_dir / dataset_name / "hist_gradient_boosting_survey_weighted_candidate.joblib"
+    weighted_candidate_path = model_dir / "hist_gradient_boosting_survey_weighted_candidate.joblib"
     joblib.dump(weighted_tree, weighted_candidate_path)
 
     feature_group_eda = {
@@ -683,11 +690,11 @@ def compare_dataset(
         for feature in BRFSS_ACCESS_FEATURES
     }
 
-    model_dir = models_dir / dataset_name
-    metrics_path = model_dir / "metrics.json"
+    reference_model_dir = models_dir / dataset_name
+    reference_metrics_path = reference_model_dir / "metrics.json"
     baseline_metrics_path = model_dir / "logistic_baseline_metrics.json"
-    if metrics_path.exists() and not baseline_metrics_path.exists():
-        baseline_metrics_path.write_text(metrics_path.read_text(encoding="utf-8"), encoding="utf-8")
+    if reference_metrics_path.exists() and not baseline_metrics_path.exists():
+        baseline_metrics_path.write_text(reference_metrics_path.read_text(encoding="utf-8"), encoding="utf-8")
 
     selected_result = models[winner]
     selected_model_family = winner
@@ -840,8 +847,9 @@ def compare_dataset(
     }
     (model_dir / "metrics.json").write_text(json.dumps(serving_metrics, indent=2), encoding="utf-8")
 
+    reference_train_config_path = reference_model_dir / "train_config.json"
+    train_config = json.loads(reference_train_config_path.read_text(encoding="utf-8"))
     train_config_path = model_dir / "train_config.json"
-    train_config = json.loads(train_config_path.read_text(encoding="utf-8"))
     train_config["selected_model"] = winner
     train_config["model_selection_metric"] = "validation PR-AUC"
     train_config["serving_pipeline_file"] = selected_pipeline_path.name
@@ -872,7 +880,8 @@ def compare_dataset(
 
     if selected_model_family == "hist_gradient_boosting_access_features":
         schema_path = model_dir / "feature_schema.json"
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        reference_schema_path = reference_model_dir / "feature_schema.json"
+        schema = json.loads(reference_schema_path.read_text(encoding="utf-8"))
         schema["feature_columns"] = selected_features
         schema_path.write_text(json.dumps(schema, indent=2), encoding="utf-8")
 
@@ -991,32 +1000,154 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--source-file", default="data/external/brfss_2024.parquet")
     parser.add_argument("--output", default="reports/brfss-model-comparison.json")
     parser.add_argument("--markdown-output", default="docs/reports/brfss-model-comparison.md")
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--experiment-root", type=Path)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    experiment_id = getattr(args, "experiment_id", None)
+    experiment_root = getattr(args, "experiment_root", None)
+    if bool(experiment_id) != bool(experiment_root):
+        raise ValueError("--experiment-id and --experiment-root must be provided together.")
+    experiment_root_path = experiment_root if isinstance(experiment_root, Path) else None
+    if experiment_id and experiment_root_path is None:
+        raise ValueError("--experiment-root must be a filesystem path.")
     data_dir = Path(args.data_dir)
     models_dir = Path(args.models_dir)
     source_path = Path(args.source_file)
-    comparison_inputs = _load_comparison_inputs(source_path)
-    results = [
-        compare_dataset(name, data_dir, models_dir, source_path, comparison_inputs)
-        for name in BRFSS_DATASET_NAMES
-    ]
-    summary = {
-        "primary_selection_metric": "validation PR-AUC",
-        "test_set_used_for_selection": False,
-        "test_evaluation": "performed after model and calibration decisions based on validation data",
-        "results": results,
-    }
-
+    versioned_run = None
+    output_models_dir = models_dir
     output_path = Path(args.output)
     markdown_path = Path(args.markdown_output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    markdown_path.write_text(build_markdown_report(results), encoding="utf-8")
+    if experiment_id:
+        if args.output != "reports/brfss-model-comparison.json" or args.markdown_output != "docs/reports/brfss-model-comparison.md":
+            raise ValueError("Versioned comparison fixes report paths inside the experiment; omit --output and --markdown-output.")
+        if experiment_root_path is None:
+            raise ValueError("--experiment-root must be a filesystem path.")
+        if not experiment_root_path.is_dir():
+            raise FileNotFoundError(f"Experiment root directory does not exist: {experiment_root_path}")
+        inputs = {"source_dataset": source_path}
+        for dataset_name in BRFSS_DATASET_NAMES:
+            model_dir = models_dir / dataset_name
+            for name in ("train_config.json", "feature_schema.json", "metrics.json"):
+                path = model_dir / name
+                if path.exists():
+                    inputs[f"{dataset_name}_{name[:-5]}"] = path
+            config = json.loads((model_dir / "train_config.json").read_text(encoding="utf-8"))
+            serving_model = model_dir / config.get("serving_pipeline_file", "selected_pipeline.joblib")
+            inputs[f"{dataset_name}_serving_model"] = serving_model
+            inputs[f"{dataset_name}_prepared_data"] = get_input_path(data_dir, dataset_name)
+        output_paths = {
+            "brfss_diabetes_artifacts": [
+                f"models/brfss_diabetes/{name}" for name in (
+                    "hist_gradient_boosting_candidate.joblib",
+                    "hist_gradient_boosting_access_candidate.joblib",
+                    "hist_gradient_boosting_survey_weighted_candidate.joblib",
+                    "calibrated_pipeline_candidate.joblib",
+                    "selected_pipeline.joblib",
+                    "metrics.json", "train_config.json", "feature_schema.json",
+                    "logistic_baseline_metrics.json",
+                )
+            ],
+            "brfss_heart_artifacts": [
+                f"models/brfss_heart/{name}" for name in (
+                    "hist_gradient_boosting_candidate.joblib",
+                    "hist_gradient_boosting_access_candidate.joblib",
+                    "hist_gradient_boosting_survey_weighted_candidate.joblib",
+                    "calibrated_pipeline_candidate.joblib",
+                    "selected_pipeline.joblib",
+                    "metrics.json", "train_config.json", "feature_schema.json",
+                    "logistic_baseline_metrics.json",
+                )
+            ],
+            "brfss_kidney_artifacts": [
+                f"models/brfss_kidney/{name}" for name in (
+                    "hist_gradient_boosting_candidate.joblib",
+                    "hist_gradient_boosting_access_candidate.joblib",
+                    "hist_gradient_boosting_survey_weighted_candidate.joblib",
+                    "calibrated_pipeline_candidate.joblib",
+                    "selected_pipeline.joblib",
+                    "metrics.json", "train_config.json", "feature_schema.json",
+                    "logistic_baseline_metrics.json",
+                )
+            ],
+            "json_report": "reports/brfss-model-comparison.json",
+            "markdown_report": "reports/brfss-model-comparison.md",
+        }
+        versioned_run = VersionedRun(
+            experiment_root_path, experiment_id, "brfss_model_comparison",
+            list(BRFSS_DATASET_NAMES), inputs, output_paths,
+            metadata={
+                "source_dataset_version": f"BRFSS 2024 pinned QuackRFSS revision {BRFSS_SOURCE_REVISION}",
+                "source_checksum": sha256_file(source_path),
+                "prepared_input_checksum": {
+                    name: sha256_file(get_input_path(data_dir, name)) for name in BRFSS_DATASET_NAMES
+                },
+                "target_definition": {name: BRFSS_TASKS[name]["target_source"] for name in BRFSS_DATASET_NAMES},
+                "feature_schema": {name: "reference schema plus configured access-feature comparison" for name in BRFSS_DATASET_NAMES},
+                "excluded_features": ["_LLCPWT"],
+                "split_strategy": "recreated from reference training settings and checked against stored split fingerprints",
+                "random_seed": "per-dataset seed from reference train_config.json",
+                "model_family": ["logistic_regression", "hist_gradient_boosting"],
+                "selection_metric": "validation PR-AUC",
+                "calibration_configuration": {"method": "sigmoid", "cross_validation_folds": 3, "fit_partition": "training only"},
+                "classification_threshold": "selected on validation; preserved in isolated output configurations",
+                "field_status": {
+                    "source_dataset_version": "available",
+                    "source_checksum": "available",
+                    "prepared_input_checksum": "available_per_dataset_in_input_artifacts",
+                    "random_seed": "available_per_dataset_in_reference_config",
+                },
+                "unknown_reasons": {
+                    "source_checksum": "See input_artifact_hashes.source_dataset.",
+                    "prepared_input_checksum": "See per-dataset input_artifact_hashes.",
+                },
+            },
+            protected_input_directories=[data_dir, models_dir],
+        )
+        output_models_dir = versioned_run.output_path("models")
+        output_path = versioned_run.output_path("reports/brfss-model-comparison.json")
+        markdown_path = versioned_run.output_path("reports/brfss-model-comparison.md")
+    try:
+        comparison_inputs = _load_comparison_inputs(source_path)
+    except Exception as error:
+        if versioned_run is not None:
+            versioned_run.finalize("failed", error)
+        raise
+    try:
+        if versioned_run is None:
+            results = [
+                compare_dataset(name, data_dir, models_dir, source_path, comparison_inputs)
+                for name in BRFSS_DATASET_NAMES
+            ]
+        else:
+            results = [
+                compare_dataset(name, data_dir, models_dir, source_path, comparison_inputs, output_models_dir)
+                for name in BRFSS_DATASET_NAMES
+            ]
+        summary = {
+            "primary_selection_metric": "validation PR-AUC",
+            "test_set_used_for_selection": False,
+            "test_evaluation": "performed after model and calibration decisions based on validation data",
+            "results": results,
+        }
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        markdown_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        markdown_path.write_text(build_markdown_report(results), encoding="utf-8")
+        if versioned_run is not None:
+            versioned_run.verify_inputs_unchanged()
+            versioned_run.update({"prepared_input_checksum": {
+                name: sha256_file(get_input_path(data_dir, name)) for name in BRFSS_DATASET_NAMES
+            }})
+            versioned_run.finalize("completed")
+    except Exception as error:
+        if versioned_run is not None:
+            versioned_run.finalize("failed", error)
+        raise
     print(json.dumps(summary, indent=2))
     print(f"JSON report written to: {output_path}")
     print(f"Markdown report written to: {markdown_path}")

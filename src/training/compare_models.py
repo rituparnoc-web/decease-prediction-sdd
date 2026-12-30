@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import time
 import warnings
 from dataclasses import dataclass
@@ -82,7 +83,7 @@ MODEL_LABELS = {
 }
 TASK_CAVEATS = {
     "uci_liver": "583-row single-source benchmark; treat this as exploratory, not independent clinical validation.",
-    "uci_parkinsons": "195 voice recordings from a small number of subjects; splits are subject-disjoint, but each held-out group has limited support.",
+    "uci_parkinsons": "195 voice recordings; splits are disjoint by parsed recording-name prefix, but participant-disjointness is unverified and each held-out group has limited support.",
     "uci_breast": "Features summarize digitized fine-needle-aspirate images; they are not routine questionnaire or general patient measurements.",
     "nhanes_anemia": "Anemia is defined from contemporaneous hemoglobin cutoffs; correlated CBC indices can reconstruct this label. This is classification of measured status, not future-risk prediction. Survey weights are excluded from predictors and these metrics are unweighted.",
 }
@@ -682,6 +683,7 @@ def compare_one_dataset(
                 "training_seconds": round(fit_seconds, 3),
                 "warnings": fit_warnings,
                 "artifact_path": str(artifact_path),
+                "artifact_sha256": _sha256_file(artifact_path),
                 "metrics": metrics,
             }
         except Exception as error:
@@ -884,6 +886,15 @@ def build_markdown_report(
                 "directly with the older saved report."
             )
             lines.append("")
+        elif (
+            task["metadata"].get("reference_train_config_present") is True
+            and task["metadata"].get("input_matches_saved_training_config") is None
+        ):
+            lines.append(
+                "Note: the saved training config has no input hash, so equivalence with the "
+                "historical training input and split is unverified."
+            )
+            lines.append("")
     lines.extend(
         [
             "## Artifacts and Protocol",
@@ -914,8 +925,12 @@ def run_comparison(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "schema_version": 1,
         "software_versions": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
             "scikit_learn": sklearn.__version__,
             "xgboost": xgboost.__version__,
+            "joblib": joblib.__version__,
         },
         "selection_protocol": {
             "binary": "validation PR-AUC",

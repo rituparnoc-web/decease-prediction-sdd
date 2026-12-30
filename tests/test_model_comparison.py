@@ -18,12 +18,19 @@ from src.training.compare_models import (
     compare_one_dataset,
 )
 from src.training.logistic_baseline import TrainingSettings
+from src.file_utils import sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT / "data" / "processed"
 
 
-def test_legacy_input_hash_mismatch_uses_repeatable_new_split(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("saved_hash", "expected_match"),
+    [("stale-input-hash", False), (None, None)],
+)
+def test_legacy_input_hash_state_and_repeatable_split(
+    tmp_path: Path, saved_hash: str | None, expected_match: bool | None
+) -> None:
     data_dir = tmp_path / "data"
     models_dir = tmp_path / "models"
     data_dir.mkdir()
@@ -42,7 +49,7 @@ def test_legacy_input_hash_mismatch_uses_repeatable_new_split(tmp_path: Path) ->
     settings = TrainingSettings(c_grid=(0.1, 1.0), cv_max_folds=3)
     config = {
         "settings": {**settings.__dict__, "c_grid": list(settings.c_grid)},
-        "input_sha256": "stale-input-hash",
+        "input_sha256": saved_hash,
         "split_index_sha256": {"train": "old", "validation": "old", "test": "old"},
     }
     (model_config_dir / "train_config.json").write_text(json.dumps(config), encoding="utf-8")
@@ -50,7 +57,7 @@ def test_legacy_input_hash_mismatch_uses_repeatable_new_split(tmp_path: Path) ->
     first = _load_task_splits("diabetes", data_dir, models_dir)
     second = _load_task_splits("diabetes", data_dir, models_dir)
 
-    assert first.metadata["input_matches_saved_training_config"] is False
+    assert first.metadata["input_matches_saved_training_config"] is expected_match
     assert first.metadata["split_index_sha256"] == second.metadata["split_index_sha256"]
     assert len(first.X_train) + len(first.X_validation) + len(first.X_test) == len(frame)
 
@@ -150,12 +157,15 @@ def test_candidate_test_evaluation_occurs_after_validation_selection(
     monkeypatch.setattr(comparison, "_evaluate_candidate_validation", evaluate_validation)
     monkeypatch.setattr(comparison, "_evaluate_candidate_test", evaluate_test)
     monkeypatch.setattr(comparison, "_select_winner", select_and_record)
-    monkeypatch.setattr(comparison.joblib, "dump", lambda *_args: None)
+    monkeypatch.setattr(comparison.joblib, "dump", lambda _model, path: path.write_bytes(b"candidate"))
 
     result = compare_one_dataset("diabetes", tmp_path, tmp_path, tmp_path / "candidates")
 
     selection_index = events.index("select")
     assert result["selected_model"] == "second"
+    assert result["models"]["second"]["artifact_sha256"] == sha256_file(
+        tmp_path / "candidates" / "diabetes" / "second.joblib"
+    )
     assert all(event.startswith(("fit:", "validation:")) for event in events[:selection_index])
     assert all(event.startswith("test:") for event in events[selection_index + 1 : selection_index + 3])
     assert result["test_evaluation"].startswith("after validation-based model selection")
@@ -202,6 +212,55 @@ def test_markdown_report_formats_binary_accuracy_and_chart_link() -> None:
     assert "| Logistic regression | completed | 0.4000 | 0.3900 | 0.8000 | 1.000 |" in report
     assert "../../reports/figures/public-disease-model-comparison.png" in report
     assert "| nan |" not in report
+
+
+def test_missing_historical_input_hash_is_reported_as_unknown() -> None:
+    task = {
+        "dataset": "diabetes",
+        "task_type": "binary",
+        "selection_metric": "validation PR-AUC",
+        "selected_model": None,
+        "primary_metric": "pr_auc",
+        "metadata": {
+            "reference_train_config_present": True,
+            "input_matches_saved_training_config": None,
+        },
+        "models": {},
+    }
+
+    report = build_markdown_report([task])
+
+    assert "saved training config has no input hash" in report
+    assert "equivalence" in report and "unverified" in report
+    assert "current input differs" not in report
+
+
+def test_comparison_report_records_runtime_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import src.training.compare_models as comparison
+
+    monkeypatch.setattr(comparison, "compare_one_dataset", lambda *_args: {"task_type": "binary"})
+    monkeypatch.setattr(comparison, "build_comparison_chart", lambda *_args: None)
+    monkeypatch.setattr(comparison, "build_markdown_report", lambda *_args: "report")
+
+    report = comparison.run_comparison(
+        ["diabetes"],
+        data_dir=tmp_path,
+        models_dir=tmp_path,
+        candidate_dir=tmp_path / "candidates",
+        output_path=tmp_path / "comparison.json",
+        markdown_path=tmp_path / "comparison.md",
+        chart_path=tmp_path / "comparison.png",
+    )
+
+    versions = report["software_versions"]
+    assert versions["python"]
+    assert versions["numpy"] == np.__version__
+    assert versions["pandas"] == pd.__version__
+    assert versions["scikit_learn"] == comparison.sklearn.__version__
+    assert versions["xgboost"] == comparison.xgboost.__version__
+    assert versions["joblib"] == comparison.joblib.__version__
 
 
 def test_xgboost_uses_negative_to_positive_weight_ratio() -> None:

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import platform
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -7,6 +8,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -705,6 +707,18 @@ def train_one_dataset(
             "dataset": dataset_name,
             "input_file": config.input_file,
             "input_sha256": sha256_file(input_path),
+            "model_sha256": sha256_file(artifacts.model_path),
+            "software_versions": {
+                "python": platform.python_version(),
+                "numpy": np.__version__,
+                "pandas": pd.__version__,
+                "scikit_learn": sklearn.__version__,
+                "joblib": joblib.__version__,
+            },
+            "model_selection": {
+                "metric": search.scoring,
+                "method": "training-only cross-validation",
+            },
             "settings": {
                 **asdict(settings),
                 "c_grid": list(settings.c_grid),

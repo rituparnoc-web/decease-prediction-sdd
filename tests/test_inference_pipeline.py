@@ -68,3 +68,25 @@ def test_missing_required_column_raises_validation_error() -> None:
 
     with pytest.raises(ValueError, match="Missing required columns"):
         run_prediction(dataset_name="diabetes", input_data=payload, models_dir=MODELS_DIR)
+
+
+@pytest.mark.parametrize("dataset_name", ["brfss_diabetes", "brfss_heart", "brfss_kidney"])
+def test_brfss_serving_artifact_uses_saved_schema_and_threshold(dataset_name: str) -> None:
+    payload = {
+        "_AGE80": 50, "PHYSHLTH": 0, "MENTHLTH": 0, "_BMI5": 26.0,
+        "GENHLTH": 2, "EXERANY2": 1, "_SMOKER3": 4, "SEXVAR": 2,
+        "EDUCA": 6, "INCOME3": 8, "EMPLOY1": 1, "_RACE": 1,
+        "PERSDOC3": 1, "MEDCOST1": 2, "CHECKUP1": 1,
+    }
+    model_dir = MODELS_DIR / dataset_name
+    config = json.loads((model_dir / "train_config.json").read_text(encoding="utf-8"))
+    schema = json.loads((model_dir / "feature_schema.json").read_text(encoding="utf-8"))
+
+    result = run_prediction(dataset_name=dataset_name, input_data=payload, models_dir=MODELS_DIR)
+
+    prediction = result["results"][0]
+    threshold = config["decision_thresholds"]["selected"]["threshold"]
+    assert set(payload) == set(schema["feature_columns"])
+    assert result["artifact_paths"]["model_path"] == str(model_dir / config["serving_pipeline_file"])
+    assert prediction["decision_threshold"] == threshold
+    assert prediction["predicted_class"] == int(prediction["class_probabilities"]["1"] >= threshold)
